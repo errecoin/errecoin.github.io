@@ -37,7 +37,7 @@ code{overflow-wrap:anywhere;color:#f3ba2f}
 <h3>2. Parámetros del contrato</h3>
 <p>Router: <code>0x10ED43C718714eb63d5aA57B78B54704E256024E</code></p>
 <p>WBNB: <code>0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc0955</code></p>
-<p>USDT: <code>0x55d398326f99059fF775485246999027B3197955</code></p>
+<p>U (United Stables) de prueba: <code>0x55d398326f99059fF775485246999027B3197955</code></p>
 <p>Comisión: <b>0.10%</b></p>
 <p>Tesorería: <code>0x2739c6e96249c5FbCf9477D3e3DBeC4249C97E77</code></p>
 <button id="check" disabled>Comprobar red y contratos</button>
@@ -46,12 +46,12 @@ code{overflow-wrap:anywhere;color:#f3ba2f}
 <div class="card">
 <h3>3. Despliegue</h3>
 <p class="small">El despliegue requiere BNB para pagar el gas. No envía tus tokens al contrato ni ejecuta intercambios.</p>
-<button id="deploy" disabled>Desplegar contrato Mainnet</button>
+<button id="deploy" disabled>Desplegar contrato de prueba</button>
 <p id="status">Conecta SafePal para comenzar.</p>
 <p id="result"></p>
 </div>
 
-<p class="small">Esta página solo despliega en BNB Smart Chain Mainnet. No introduzcas frases de recuperación ni claves privadas. Revisa siempre los datos de la transacción en SafePal.</p>
+<p class="small">Esta página solo despliega en testnet. No introduzcas frases de recuperación ni claves privadas. Revisa siempre los datos de la transacción en SafePal.</p>
 </main>
 
 <script>
@@ -78,7 +78,7 @@ async function checkNetwork() {
     checked = false;
     $("deploy").disabled = true;
     $("network").disabled = false;
-    throw new Error("Red incorrecta. Cambia a BNB Smart Chain Mainnet (56).");
+    throw new Error("Red incorrecta. Cambia a BNB Smart Chain Mainnet (97).");
   }
 
   const addresses = [ROUTER, WBNB, TOKEN_U];
@@ -124,7 +124,7 @@ $("network").onclick = async () => {
     $("network").disabled = true;
     status("Red cambiada. Pulsa Comprobar red y contratos.");
   } catch(e) {
-    status("No se pudo cambiar la red automáticamente. Selecciona BNB Smart Chain Mainnet (56) en SafePal. " + (e.message || ""));
+    status("No se pudo cambiar la red automáticamente. Selecciona BNB Smart Chain Mainnet (97) en SafePal. " + (e.message || ""));
   }
 };
 
