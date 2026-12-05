@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -8,7 +9,8 @@
 <style>
 body{background:#0b1118;color:#eee;font-family:Arial;padding:18px;max-width:520px;margin:auto}
 .card{background:#151e29;border:1px solid #344252;border-radius:14px;padding:17px;margin:14px 0}
-h2{color:#f3ba2f}button{background:#f3ba2f;color:#111;border:0;border-radius:9px;padding:13px;font-weight:bold;width:100%;margin-top:10px}
+h2{color:#f3ba2f}
+button{background:#f3ba2f;color:#111;border:0;border-radius:9px;padding:13px;font-weight:bold;width:100%;margin-top:10px}
 input{box-sizing:border-box;width:100%;padding:12px;background:#0b1118;color:white;border:1px solid #526174;border-radius:8px;margin-top:8px}
 .small{color:#aab6c5;font-size:13px;overflow-wrap:anywhere}
 #status{white-space:pre-wrap;color:#f3ba2f}
@@ -18,6 +20,7 @@ input{box-sizing:border-box;width:100%;padding:12px;background:#0b1118;color:whi
 <h2>eRRe Coin · Spot Testnet</h2>
 <p class="small">BNB Smart Chain Testnet · Red 97 · Solo fondos de prueba</p>
 <button onclick="connect()">Conectar SafePal</button>
+
 <div class="card">
 <div id="wallet" class="small">Cartera no conectada</div>
 <div id="balances" class="small"></div>
@@ -41,6 +44,7 @@ input{box-sizing:border-box;width:100%;padding:12px;background:#0b1118;color:whi
 <button onclick="approve()">Aprobar token U</button>
 <button onclick="sell()">Vender</button>
 </div>
+
 <div class="card"><div id="status">Conecta tu SafePal para comenzar.</div></div>
 
 <script>
@@ -48,123 +52,195 @@ const CONTRACT="0x1287d4339b340bc4732a3Fb60836D1Df05C2B113";
 const ROUTER="0xD99D1c33F9fC3444f8101754aBC46c52416550D1";
 const WBNB="0xae13d989dac2f0debff460ac112a837c89baa7cd";
 const TOKEN="0xc70B8741B8B07A6d61E54fd4B20f22Fa648E5565";
-const FEE=10n, DEN=10000n;
+const FEE=10n,DEN=10000n;
+
 const ABI=[
 "function buyU(uint256 minUSDT,uint256 deadline) payable",
 "function sellU(uint256 amountUSDT,uint256 minBNB,uint256 deadline)",
 "function FEE_BPS() view returns(uint256)",
 "function FEE_RECIPIENT() view returns(address)"
 ];
-const ROUTER_ABI=["function getAmountsOut(uint amountIn,address[] calldata path) view returns(uint[] memory amounts)"];
+
+const ROUTER_ABI=[
+"function getAmountsOut(uint amountIn,address[] calldata path) view returns(uint[] memory amounts)"
+];
+
 const TOKEN_ABI=[
 "function decimals() view returns(uint8)",
 "function balanceOf(address) view returns(uint256)",
 "function allowance(address,address) view returns(uint256)",
 "function approve(address,uint256) returns(bool)"
 ];
+
 let provider,signer,account,contract,router,token,decimals;
 let buyMin=null,sellMin=null;
 
-function status(s){document.getElementById("status").textContent=s}
-function deadline(){return Math.floor(Date.now()/1000)+300}
-function fee(x){return x*FEE/DEN}
-function fmt(x,d=6){return Number(ethers.formatUnits(x,d)).toLocaleString("es-ES",{maximumFractionDigits:8})}
+function status(s){
+document.getElementById("status").textContent=s;
+}
+
+function deadline(){
+return Math.floor(Date.now()/1000)+300;
+}
+
+function fee(x){
+return x*FEE/DEN;
+}
+
+function fmt(x,d=6){
+return Number(ethers.formatUnits(x,d)).toLocaleString("es-ES",{maximumFractionDigits:8});
+}
 
 async function connect(){
- try{
-  if(!window.ethereum) throw Error("No se detectó el proveedor Web3. Abre esta página en el navegador DApp de SafePal.");
-  provider=new ethers.BrowserProvider(window.ethereum);
-  await provider.send("eth_requestAccounts",[]);
-  signer=await provider.getSigner();
-  account=await signer.getAddress();
-  const net=await provider.getNetwork();
-  if(net.chainId!==97n) throw Error("Estás en la red "+net.chainId+". Cambia SafePal a BNB Smart Chain Testnet (97).");
-  contract=new ethers.Contract(CONTRACT,ABI,signer);
-  router=new ethers.Contract(ROUTER,ROUTER_ABI,provider);
-  token=new ethers.Contract(TOKEN,TOKEN_ABI,signer);
-  decimals=Number(await token.decimals());
-  document.getElementById("wallet").textContent="Conectada: "+account;
-  status("SafePal conectada en BSC Testnet.");
-  await balances();
- }catch(e){status("Error: "+(e.shortMessage||e.message))}
+try{
+if(!window.ethereum)throw Error("No se detectó el proveedor Web3. Abre esta página en el navegador DApp de SafePal.");
+
+provider=new ethers.BrowserProvider(window.ethereum);
+await provider.send("eth_requestAccounts",[]);
+signer=await provider.getSigner();
+account=await signer.getAddress();
+
+const net=await provider.getNetwork();
+if(net.chainId!==97n)throw Error("Estás en la red "+net.chainId+". Cambia SafePal a BNB Smart Chain Testnet (97).");
+
+contract=new ethers.Contract(CONTRACT,ABI,signer);
+router=new ethers.Contract(ROUTER,ROUTER_ABI,provider);
+token=new ethers.Contract(TOKEN,TOKEN_ABI,signer);
+
+decimals=Number(await token.decimals());
+
+document.getElementById("wallet").textContent="Conectada: "+account;
+status("SafePal conectada en BSC Testnet.");
+await balances();
+
+}catch(e){
+status("Error: "+(e.shortMessage||e.message));
+}
 }
 
 async function balances(){
- if(!account)return;
- const bnb=await provider.getBalance(account);
- const u=await token.balanceOf(account);
- document.getElementById("balances").textContent=
- "Saldo tBNB: "+fmt(bnb,18)+" | Saldo U: "+fmt(u,decimals);
+if(!account)return;
+
+const bnb=await provider.getBalance(account);
+const u=await token.balanceOf(account);
+
+document.getElementById("balances").textContent=
+"Saldo tBNB: "+fmt(bnb,18)+" | Saldo U: "+fmt(u,decimals);
 }
 
 async function quoteBuy(){
- try{
-  if(!contract)throw Error("Conecta primero SafePal.");
-  const v=ethers.parseEther(document.getElementById("buyAmount").value);
-  if(v<=0n)throw Error("Introduce una cantidad válida.");
-  const after=v-fee(v);
-  const a=await router.getAmountsOut(after,[WBNB,TOKEN]);
-  buyMin=a[1]*99n/100n;
-  document.getElementById("buyQuote").textContent=
-  "Estimación: "+fmt(a[1],decimals)+" U. Mínimo con 1% de tolerancia: "+fmt(buyMin,decimals)+" U. Comisión: 0,10%.";
-  status("Cotización calculada. Todavía no se ha enviado ninguna operación.");
- }catch(e){buyMin=null;status("Error en cotización: "+(e.shortMessage||e.message))}
+try{
+if(!contract)throw Error("Conecta primero SafePal.");
+
+const v=ethers.parseEther(document.getElementById("buyAmount").value);
+if(v<=0n)throw Error("Introduce una cantidad válida.");
+
+const after=v-fee(v);
+const a=await router.getAmountsOut(after,[WBNB,TOKEN]);
+
+buyMin=a[1]*99n/100n;
+
+document.getElementById("buyQuote").textContent=
+"Estimación: "+fmt(a[1],decimals)+" U. Mínimo con 1% de tolerancia: "+fmt(buyMin,decimals)+" U. Comisión: 0,10%.";
+
+status("Cotización calculada. Todavía no se ha enviado ninguna operación.");
+
+}catch(e){
+buyMin=null;
+status("Error en cotización: "+(e.shortMessage||e.message));
+}
 }
 
 async function buy(){
- try{
-  if(!contract||buyMin===null)throw Error("Calcula primero la cotización.");
-  const v=ethers.parseEther(document.getElementById("buyAmount").value);
-  if(v<=0n)throw Error("Cantidad inválida.");
-  status("Confirma la compra en SafePal. Revisa la cantidad y la red.");
-  const tx=await contract.buyU(buyMin,deadline(),{value:v});
-  status("Compra enviada. Esperando confirmación...\n"+tx.hash);
-  await tx.wait();
-  status("Compra confirmada.\n"+tx.hash);
-  buyMin=null;await balances();
- }catch(e){status("Compra no completada: "+(e.shortMessage||e.message))}
+try{
+if(!contract||buyMin===null)throw Error("Calcula primero la cotización.");
+
+const v=ethers.parseEther(document.getElementById("buyAmount").value);
+if(v<=0n)throw Error("Cantidad inválida.");
+
+status("Confirma la compra en SafePal. Revisa la cantidad y la red.");
+
+const tx=await contract.buyU(buyMin,deadline(),{value:v});
+
+status("Compra enviada. Esperando confirmación...\n"+tx.hash);
+await tx.wait();
+
+status("Compra confirmada.\n"+tx.hash);
+buyMin=null;
+await balances();
+
+}catch(e){
+status("Compra no completada: "+(e.shortMessage||e.message));
+}
 }
 
 async function quoteSell(){
- try{
-  if(!contract)throw Error("Conecta primero SafePal.");
-  const amount=ethers.parseUnits(document.getElementById("sellAmount").value,decimals);
-  if(amount<=0n)throw Error("Introduce una cantidad válida.");
-  const after=amount-fee(amount);
-  const a=await router.getAmountsOut(after,[TOKEN,WBNB]);
-  sellMin=a[1]*99n/100n;
-  document.getElementById("sellQuote").textContent=
-  "Estimación: "+fmt(a[1],18)+" tBNB. Mínimo con 1% de tolerancia: "+fmt(sellMin,18)+" tBNB. Comisión: 0,10%.";
-  status("Cotización calculada. Todavía no se ha enviado ninguna operación.");
- }catch(e){sellMin=null;status("Error en cotización: "+(e.shortMessage||e.message))}
+try{
+if(!contract)throw Error("Conecta primero SafePal.");
+
+const amount=ethers.parseUnits(document.getElementById("sellAmount").value,decimals);
+if(amount<=0n)throw Error("Introduce una cantidad válida.");
+
+const after=amount-fee(amount);
+const a=await router.getAmountsOut(after,[TOKEN,WBNB]);
+
+sellMin=a[1]*99n/100n;
+
+document.getElementById("sellQuote").textContent=
+"Estimación: "+fmt(a[1],18)+" tBNB. Mínimo con 1% de tolerancia: "+fmt(sellMin,18)+" tBNB. Comisión: 0,10%.";
+
+status("Cotización calculada. Todavía no se ha enviado ninguna operación.");
+
+}catch(e){
+sellMin=null;
+status("Error en cotización: "+(e.shortMessage||e.message));
+}
 }
 
 async function approve(){
- try{
-  if(!token)throw Error("Conecta primero SafePal.");
-  const amount=ethers.parseUnits(document.getElementById("sellAmount").value,decimals);
-  if(amount<=0n)throw Error("Cantidad inválida.");
-  status("Confirma la aprobación del token U en SafePal.");
-  const tx=await token.approve(CONTRACT,amount);
-  status("Aprobación enviada. Esperando confirmación...\n"+tx.hash);
-  await tx.wait();
-  status("Aprobación confirmada. Ya puedes preparar la venta.");
- }catch(e){status("Aprobación fallida: "+(e.shortMessage||e.message))}
+try{
+if(!token)throw Error("Conecta primero SafePal.");
+
+const amount=ethers.parseUnits(document.getElementById("sellAmount").value,decimals);
+if(amount<=0n)throw Error("Cantidad inválida.");
+
+status("Confirma la aprobación del token U en SafePal.");
+
+const tx=await token.approve(CONTRACT,amount);
+
+status("Aprobación enviada. Esperando confirmación...\n"+tx.hash);
+await tx.wait();
+
+status("Aprobación confirmada. Ya puedes preparar la venta.");
+
+}catch(e){
+status("Aprobación fallida: "+(e.shortMessage||e.message));
+}
 }
 
 async function sell(){
- try{
-  if(!contract||sellMin===null)throw Error("Calcula primero la cotización.");
-  const amount=ethers.parseUnits(document.getElementById("sellAmount").value,decimals);
-  const allowed=await token.allowance(account,CONTRACT);
-  if(allowed<amount)throw Error("Primero pulsa Aprobar token U y confirma esa operación.");
-  status("Confirma la venta en SafePal. Revisa la cantidad y la red.");
-  const tx=await contract.sellU(amount,sellMin,deadline());
-  status("Venta enviada. Esperando confirmación...\n"+tx.hash);
-  await tx.wait();
-  status("Venta confirmada.\n"+tx.hash);
-  sellMin=null;await balances();
- }catch(e){status("Venta no completada: "+(e.shortMessage||e.message))}
+try{
+if(!contract||sellMin===null)throw Error("Calcula primero la cotización.");
+
+const amount=ethers.parseUnits(document.getElementById("sellAmount").value,decimals);
+const allowed=await token.allowance(account,CONTRACT);
+
+if(allowed<amount)throw Error("Primero pulsa Aprobar token U y confirma esa operación.");
+
+status("Confirma la venta en SafePal. Revisa la cantidad y la red.");
+
+const tx=await contract.sellU(amount,sellMin,deadline());
+
+status("Venta enviada. Esperando confirmación...\n"+tx.hash);
+await tx.wait();
+
+status("Venta confirmada.\n"+tx.hash);
+sellMin=null;
+await balances();
+
+}catch(e){
+status("Venta no completada: "+(e.shortMessage||e.message));
+}
 }
 </script>
 </body>
