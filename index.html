@@ -3,457 +3,730 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#0b0e11">
+<meta name="theme-color" content="#090c11">
 <title>eRRe Coin | Trading Terminal</title>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tronweb@5.3.3/dist/TronWeb.js"></script>
+<script src="https://s3.tradingview.com/tv.js"></script>
 <style>
-:root{--gold:#f3ba2f;--bg:#0b0e11;--card:#171c22;--panel:#202630;--input:#252d38;--text:#f5f7fa;--muted:#8b98a9;--line:rgba(255,255,255,.08);--green:#0ecb81;--red:#f6465d}
-*{box-sizing:border-box}
-body{margin:0;padding:15px 14px 70px;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;max-width:1000px;margin-inline:auto}
-button,input,select{font:inherit}button{cursor:pointer}
-.header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0 18px}
-.brand{display:flex;align-items:center;gap:9px}.logo{width:38px;height:38px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font:800 25px Montserrat}
-.brand h1{font:800 19px Montserrat;margin:0}.brand h1 span{color:var(--gold)}
-.header-actions{display:flex;gap:7px}.small-btn{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:20px;padding:9px 11px;font-size:11px;font-weight:700}
-.connect{background:var(--gold);color:#111;border:0}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:15px}
-.tab{background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:11px;padding:12px 3px;font-weight:700;font-size:11px}
-.tab.active{background:#f3ba2f20;border-color:var(--gold);color:var(--gold)}
-.view{display:none}.view.active{display:block;animation:up .2s ease}
-@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:13px;box-shadow:0 8px 24px #0002}
-h2{font-size:17px;margin:0 0 7px}.muted,.hint{color:var(--muted);font-size:12px;line-height:1.5}
-.label{display:block;color:var(--muted);font-size:11px;font-weight:700;margin:12px 0 7px;text-transform:uppercase}
-.field{width:100%;background:var(--input);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:13px;outline:none;min-width:0}
-.field:focus{border-color:var(--gold)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.btn{width:100%;border:0;border-radius:12px;padding:14px;font-weight:800;margin-top:12px;background:var(--gold);color:#111}
-.btn:disabled{opacity:.45;cursor:not-allowed}.btn.secondary{background:var(--panel);color:var(--text);border:1px solid var(--line)}
-.stat{background:var(--panel);border-radius:12px;padding:12px;min-width:0}
-.stat small{display:block;color:var(--muted);font-size:10px;margin-bottom:6px}.stat strong{font-size:14px;overflow-wrap:anywhere}
-.balance{font:800 29px Montserrat;color:var(--gold);margin:8px 0 12px;overflow-wrap:anywhere}
-.green-text{color:var(--green)!important}.red-text{color:var(--red)!important}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
-.trade-btn{padding:15px;border:0;border-radius:12px;font-weight:900;font-size:14px}
-.buy{background:#0ecb8120;color:var(--green);border:1px solid #0ecb8160}
-.sell{background:#f6465d20;color:var(--red);border:1px solid #f6465d60}
-.pill{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:800;background:#f3ba2f20;color:var(--gold)}
-.notice{background:#f3ba2f12;border:1px solid #f3ba2f40;border-radius:11px;padding:11px;color:#e9c96e;font-size:11px;line-height:1.5;margin-top:12px}
-.status{text-align:center;margin-top:10px;min-height:18px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
-.item-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px}
-.list-item{padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}.list-item:last-child{border:0}
-.empty{text-align:center;color:var(--muted);padding:18px 5px;font-size:12px}
-.chart-box{width:100%;height:390px;border-radius:12px;overflow:hidden;background:#10151c;position:relative}
-.chart-box canvas{max-width:100%}.chart-tools{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.chart-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:var(--muted);margin:10px 0}
-.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
-body.light{--bg:#f3f5f7;--card:#fff;--panel:#edf0f4;--input:#e8ecf1;--text:#17202b;--muted:#657080;--line:rgba(0,0,0,.09)}
-@media(max-width:420px){body{padding-inline:10px}.brand h1{font-size:16px}.small-btn{padding:8px}.balance{font-size:25px}.tab{font-size:10px}.chart-box{height:330px}}
+:root{color-scheme:dark;--bg:#090c11;--surface:#111720;--surface2:#18212c;--line:#27313e;--text:#f4f7fb;--muted:#8794a5;--gold:#e9b949;--green:#19c784;--red:#f05d70;--blue:#7aa9ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#202b3b 0,transparent 48%),var(--bg);color:var(--text);font:14px Inter,system-ui,sans-serif;max-width:1180px;margin:auto;padding:18px 16px 90px}
+button,input,select{font:inherit}button{cursor:pointer}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 22px}.brand{display:flex;align-items:center;gap:10px;font:700 20px "Space Grotesk"}.mark{width:38px;height:38px;border:1.5px solid var(--gold);border-radius:13px;display:grid;place-items:center;color:var(--gold);font-size:22px}.brand span{color:var(--gold)}.top-actions{display:flex;gap:8px;align-items:center}.btn,.ghost,.tab{border:1px solid var(--line);border-radius:12px;padding:11px 14px;color:var(--text);background:var(--surface2);font-weight:700}.btn.primary{background:var(--gold);border-color:var(--gold);color:#17130a}.btn:disabled{opacity:.45;cursor:not-allowed}.ghost{background:transparent}.wallet{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nav{display:flex;gap:7px;overflow:auto;padding:3px 0 14px;scrollbar-width:none}.tab{white-space:nowrap;color:var(--muted);font-size:12px}.tab.active{border-color:#b48b36;background:#e9b94918;color:var(--gold)}.view{display:none}.view.active{display:block;animation:fade .2s ease}@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}.card{background:linear-gradient(145deg,#141c26,#10161e);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;min-width:0}.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.eyebrow{font-size:10px;letter-spacing:1.4px;color:var(--muted);font-weight:800;text-transform:uppercase}.title{font:700 24px "Space Grotesk";margin:4px 0 8px}.muted{color:var(--muted);font-size:12px;line-height:1.6}.pill{border:1px solid #344150;border-radius:30px;padding:6px 9px;color:var(--muted);font-size:10px;font-weight:800;white-space:nowrap}.pill.gold{color:var(--gold);border-color:#8e6c2e;background:#e9b94912}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.metric{background:#0d131b;border:1px solid var(--line);border-radius:13px;padding:13px;min-width:0}.metric small{display:block;color:var(--muted);font-size:10px;margin-bottom:7px}.metric strong{font:700 17px "Space Grotesk";overflow-wrap:anywhere}.positive{color:var(--green)}.negative{color:var(--red)}.field{width:100%;background:#0b1118;border:1px solid #2a3542;color:var(--text);border-radius:11px;padding:12px;outline:none;min-width:0}.field:focus{border-color:var(--gold)}.label{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.7px;margin:13px 0 7px;text-transform:uppercase}.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.action{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);font-weight:800;background:#19232e;color:var(--text);margin-top:12px}.action.primary{background:var(--gold);border-color:var(--gold);color:#15120b}.action.long{background:#19c78418;color:var(--green);border-color:#19c78466}.action.short{background:#f05d7018;color:var(--red);border-color:#f05d7066}.status{font-size:12px;line-height:1.5;color:var(--muted);min-height:18px;margin-top:10px;overflow-wrap:anywhere}.notice{border:1px solid #8e6c2e;background:#e9b9490d;color:#d8bd7b;border-radius:12px;padding:12px;font-size:11px;line-height:1.55;margin-top:12px}.chart{height:470px;width:100%;border-radius:12px;overflow:hidden;background:#0c1219}.tokenline{display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}.tokenline:last-child{border:0}.tokenname{font-weight:700}.small{font-size:11px;color:var(--muted)}.balance{font:700 28px "Space Grotesk";color:var(--gold);margin:8px 0}.footer{text-align:center;color:#687586;font-size:10px;margin:22px 0}.hidden{display:none!important}
+@media(max-width:760px){body{padding:13px 11px 80px}.grid{grid-template-columns:1fr}.chart{height:390px}.title{font-size:22px}.top{align-items:flex-start}.brand{font-size:18px}.top-actions{flex-wrap:wrap;justify-content:flex-end}.wallet{max-width:112px}.metrics .metric{padding:10px}.metrics strong{font-size:14px}}
+@media(max-width:390px){.metrics{grid-template-columns:1fr 1fr}.metrics .metric:last-child{grid-column:span 2}.row3{grid-template-columns:1fr 1fr}}
+
+#themeToggle{border-color:var(--gold);color:var(--gold);background:transparent;letter-spacing:.5px}
+#themeToggle:active{transform:scale(.97)}
+body[data-theme="light"]{color-scheme:light;--bg:#edf1f6;--surface:#fff;--surface2:#e7edf4;--line:#cbd4df;--text:#17212d;--muted:#5d6b7b;background:radial-gradient(ellipse at 50% -15%,#dce7f5 0,transparent 48%),var(--bg)}
+body[data-theme="light"] .card{background:linear-gradient(145deg,#fff,#f4f7fb)}
+body[data-theme="light"] .metric{background:#f1f5f9}
+body[data-theme="light"] .field{background:#fff;border-color:#cbd4df;color:#17212d}
+body[data-theme="light"] .action{background:#e7edf4;color:#17212d}
+body[data-theme="light"] .action.primary{background:var(--gold);color:#15120b}
+body[data-theme="light"] .chart{background:#fff}
+body[data-theme="light"] .tab.active{background:#e9b94925}
 </style>
 </head>
 <body>
-<header class="header">
- <div class="brand"><div class="logo">R</div><h1>eRRe <span>Coin</span></h1></div>
- <div class="header-actions">
-  <button class="small-btn" id="themeBtn">Tema</button>
-  <button class="small-btn connect" id="walletBtn">Conectar wallet</button>
- </div>
+<header class="top">
+  <div class="brand"><div class="mark">R</div><div>eRRe <span>COIN</span></div></div>
+  <div class="top-actions"><button class="ghost" id="networkQuick">BSC ▾</button><button class="ghost" id="themeToggle" aria-label="Cambiar tema">☼ TEMA</button><button class="btn primary" id="connectBtn">Conectar wallet</button></div>
 </header>
-<nav class="tabs">
- <button class="tab active" data-view="demo">Demo</button>
- <button class="tab" data-view="chart">Gráfico</button>
- <button class="tab" data-view="swap">Swap</button>
- <button class="tab" data-view="history">Historial</button>
+<nav class="nav">
+  <button class="tab active" data-view="home">INICIO</button><button class="tab" data-view="swap">SWAP</button><button class="tab" data-view="demo">DEMO</button><button class="tab" data-view="wallet">WALLET</button><button class="tab" data-view="history">HISTORIAL</button>
 </nav>
 <main>
-<section class="view active" id="demo">
- <div class="card">
-  <div class="item-head"><h2>Cuenta de práctica</h2><span class="pill">DINERO VIRTUAL</span></div>
-  <div class="muted">Balance disponible</div>
-  <div class="balance" id="balance">$10,000.00</div>
-  <div class="row3">
-   <div class="stat"><small>Ganancia neta</small><strong id="netPnl">$0.00</strong></div>
-   <div class="stat"><small>Operaciones</small><strong id="tradeCount">0</strong></div>
-   <div class="stat"><small>Win rate</small><strong id="winRate">0%</strong></div>
+<section class="view active" id="home">
+  <div class="card">
+    <div class="eyebrow">Digital asset terminal</div><h1 class="title">El mercado, bajo tu control.</h1>
+    <p class="muted">Una interfaz para consultar mercados, practicar estrategias y preparar intercambios en BNB Smart Chain, Ethereum y TRON.</p>
+    <div class="metrics" style="margin-top:18px">
+      <div class="metric"><small>RED ACTIVA</small><strong id="homeNetwork">BSC</strong></div>
+      <div class="metric"><small>WALLET</small><strong id="homeWallet">Desconectada</strong></div>
+      <div class="metric"><small>ESTADO</small><strong class="positive">Terminal</strong></div>
+    </div>
   </div>
-  <p class="hint">Capital virtual. No se utilizan fondos reales.</p>
-  <button class="btn secondary" id="resetDemo">Reiniciar demo a $10,000</button>
- </div>
- <div class="card">
-  <div class="item-head"><h2>Gráfico interactivo</h2><span class="pill" id="livePrice">CARGANDO</span></div>
-  <div class="chart-tools">
-   <div><label class="label">Activo</label>
-    <select class="field" id="asset">
-     <option value="BTCUSDT">BTC / USDT</option><option value="ETHUSDT">ETH / USDT</option>
-     <option value="BNBUSDT">BNB / USDT</option><option value="SOLUSDT">SOL / USDT</option>
-     <option value="XRPUSDT">XRP / USDT</option><option value="DOGEUSDT">DOGE / USDT</option>
-    </select>
-   </div>
-   <div><label class="label">Temporalidad</label>
-    <select class="field" id="demoInterval"><option value="1m">1 minuto</option><option value="5m">5 minutos</option><option value="15m">15 minutos</option><option value="1h" selected>1 hora</option><option value="4h">4 horas</option><option value="1d">1 día</option></select>
-   </div>
+  <div class="grid">
+    <div class="card"><div class="card-head"><div><div class="eyebrow">Market intelligence</div><h2 style="margin:5px 0">Gráficos profesionales</h2></div><span class="pill gold">TradingView</span></div><p class="muted">Velas, indicadores y herramientas del widget oficial de TradingView. Los símbolos y mercados disponibles dependen del proveedor.</p><button class="action primary" data-goto="demo">Abrir gráfico Demo</button></div>
+    <div class="card"><div class="card-head"><div><div class="eyebrow">On-chain exchange</div><h2 style="margin:5px 0">Swap multired</h2></div><span class="pill">BSC · ETH · TRON</span></div><p class="muted">Cotización, revisión de ruta, slippage y confirmación desde la wallet. Nunca se solicita tu frase semilla.</p><button class="action primary" data-goto="swap">Abrir Swap</button></div>
   </div>
-  <div class="chart-legend">
-   <span><i class="legend-dot" style="background:#f3ba2f"></i>Entrada</span>
-   <span><i class="legend-dot" style="background:#f6465d"></i>Stop Loss</span>
-   <span><i class="legend-dot" style="background:#0ecb81"></i>Take Profit</span>
-  </div>
-  <div class="chart-box" id="demoChart"></div>
-  <p class="hint">Arrastra las líneas horizontales para modificar entrada, SL y TP. También puedes escribir los precios manualmente.</p>
- </div>
- <div class="card">
-  <h2>Nueva operación</h2>
-  <p class="muted">Configura tu entrada y gestión de riesgo.</p>
-  <div class="row">
-   <div><label class="label">Riesgo</label><select class="field" id="risk"><option value=".5">0.5%</option><option value="1">1%</option><option value="2">2%</option></select></div>
-   <div><label class="label">Precio de entrada</label><input class="field" id="entry" type="number" min="0" step="any"></div>
-  </div>
-  <div class="row">
-   <div><label class="label">Stop Loss</label><input class="field" id="stop" type="number" min="0" step="any"></div>
-   <div><label class="label">Take Profit</label><input class="field" id="target" type="number" min="0" step="any"></div>
-  </div>
-  <div class="row" style="margin-top:10px">
-   <div class="stat"><small>Riesgo en USDT</small><strong id="riskCash">$50.00</strong></div>
-   <div class="stat"><small>Tamaño posición</small><strong id="positionSize">—</strong></div>
-  </div>
-  <div class="row" style="margin-top:8px">
-   <div class="stat"><small>Ganancia estimada</small><strong class="green-text" id="potentialWin">—</strong></div>
-   <div class="stat"><small>Pérdida estimada</small><strong class="red-text" id="potentialLoss">—</strong></div>
-  </div>
-  <div class="hint" id="rrInfo" style="margin-top:9px">Relación riesgo/beneficio: —</div>
-  <div class="actions"><button class="trade-btn buy" id="longBtn">COMPRAR · LONG</button><button class="trade-btn sell" id="shortBtn">VENDER · SHORT</button></div>
-  <div class="status" id="demoStatus">Conectando al mercado...</div>
-  <div class="notice">Simulación educativa. Las compras y ventas de esta sección no envían órdenes reales.</div>
- </div>
- <div class="card"><div class="item-head"><h2>Operaciones abiertas</h2><span class="pill" id="openCount">0 abiertas</span></div><div id="openTrades" class="empty">No tienes operaciones abiertas.</div></div>
+  <div class="card"><div class="eyebrow">Security first</div><h3>Antes de operar</h3><p class="muted">Comprueba siempre la red, el contrato del token, el importe mínimo recibido y el gas. Una transacción blockchain confirmada normalmente no puede revertirse. Esta aplicación no custodia fondos.</p></div>
 </section>
-
-<section class="view" id="chart">
- <div class="card">
-  <h2>Gráfico de mercado</h2><p class="muted">Datos de mercado y velas en tiempo real.</p>
-  <div class="chart-tools">
-   <div><label class="label">Par</label><select class="field" id="chartSymbol"><option>BTCUSDT</option><option>ETHUSDT</option><option>BNBUSDT</option><option>SOLUSDT</option><option>XRPUSDT</option><option>DOGEUSDT</option></select></div>
-   <div><label class="label">Temporalidad</label><select class="field" id="chartInterval"><option value="1m">1 minuto</option><option value="5m">5 minutos</option><option value="15m">15 minutos</option><option value="1h" selected>1 hora</option><option value="4h">4 horas</option><option value="1d">1 día</option></select></div>
-  </div>
-  <button class="btn secondary" id="loadChart">Actualizar gráfico</button>
-  <div class="chart-box" id="mainChart" style="margin-top:12px"></div>
-  <div class="status" id="chartStatus">Esperando datos...</div>
- </div>
-</section>
-
 <section class="view" id="swap">
- <div class="card">
-  <div class="item-head"><h2>Swap BEP-20</h2><span class="pill">BNB SMART CHAIN</span></div>
-  <p class="muted">Intercambio Spot a través de PancakeSwap V2.</p>
-  <div class="row">
-   <div class="stat"><small>Wallet</small><strong id="walletShort">No conectada</strong></div>
-   <div class="stat"><small>Red</small><strong id="walletNetwork">No conectada</strong></div>
-  </div>
-  <div class="row" style="margin-top:8px">
-   <div class="stat"><small>Saldo BNB</small><strong id="bnbBalance">—</strong></div>
-   <div class="stat"><small>Saldo USDT</small><strong id="usdtBalance">—</strong></div>
-  </div>
-  <label class="label">Pagar</label>
-  <div class="row"><input class="field" id="swapAmount" type="number" min="0" step="any" placeholder="0.0">
-   <select class="field" id="swapFrom"><option value="BNB">BNB</option><option value="0x55d398326f99059fF775485246999027B3197955">USDT</option><option value="0x2170Ed0880ac9A755fd29B2688956BD959F933F8">ETH</option><option value="0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82">CAKE</option><option value="0x7130d2A12B9BCbFAe4f2634d864A1Ee1Ce3Ead9c">BTCB</option><option value="0xbA2aE424d960c26247Dd6c32edC70B295c744C43">DOGE</option></select>
-  </div>
-  <div style="text-align:center;margin:8px"><button class="small-btn" id="reverseSwap">⇅ Invertir</button></div>
-  <label class="label">Recibir aproximadamente</label>
-  <div class="row"><input class="field" id="swapOutput" readonly placeholder="—">
-   <select class="field" id="swapTo"><option value="0x55d398326f99059fF775485246999027B3197955">USDT</option><option value="BNB">BNB</option><option value="0x2170Ed0880ac9A755fd29B2688956BD959F933F8">ETH</option><option value="0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82">CAKE</option><option value="0x7130d2A12B9BCbFAe4f2634d864A1Ee1Ce3Ead9c">BTCB</option><option value="0xbA2aE424d960c26247Dd6c32edC70B295c744C43">DOGE</option></select>
-  </div>
-  <div class="row">
-   <div><label class="label">Slippage máximo</label><select class="field" id="slippage"><option value=".5">0.5%</option><option value="1" selected>1%</option><option value="2">2%</option></select></div>
-   <div><label class="label">Comisión de red</label><div class="field">BNB gas</div></div>
-  </div>
-  <button class="btn secondary" id="quoteBtn">Obtener cotización</button>
-  <button class="btn" id="swapBtn" disabled>Confirmar intercambio real</button>
-  <div class="status" id="swapStatus">Conecta tu wallet para comenzar.</div>
-  <div class="notice">El Swap utiliza fondos reales. Comprueba siempre el contrato del token, la red, el importe, el precio mínimo recibido y el gas. Las aprobaciones permiten al contrato gastar tokens. No compartas tu frase semilla ni claves privadas.</div>
- </div>
- <div class="card">
-  <h2>Gráfico del mercado Swap</h2>
-  <div class="chart-tools">
-   <div><label class="label">Activo</label><select class="field" id="swapChartSymbol"><option>BNBUSDT</option><option>BTCUSDT</option><option>ETHUSDT</option><option>CAKEUSDT</option><option>DOGEUSDT</option></select></div>
-   <div><label class="label">Temporalidad</label><select class="field" id="swapChartInterval"><option value="1m">1 minuto</option><option value="5m">5 minutos</option><option value="15m">15 minutos</option><option value="1h" selected>1 hora</option><option value="4h">4 horas</option><option value="1d">1 día</option></select></div>
-  </div>
-  <div class="chart-box" id="swapChart" style="margin-top:12px"></div>
-  <div class="status" id="swapChartStatus">Gráfico de mercado.</div>
- </div>
-</section>
+  <div class="card">
+    <div class="card-head"><div><div class="eyebrow">Decentralized exchange</div><h2 style="margin:5px 0">Swap</h2></div><span class="pill gold">No custodial</span></div>
+<div class="row">
+<div><label class="label">Gráfico · símbolo</label><select class="field" id="swapTvSymbol">
+<option value="BINANCE:BNBUSDT">BNB / USDT</option>
+<option value="BINANCE:BTCUSDT">BTC / USDT</option>
+<option value="BINANCE:ETHUSDT">ETH / USDT</option>
+<option value="BINANCE:TRXUSDT">TRX / USDT</option>
+<option value="BINANCE:SOLUSDT">SOL / USDT</option>
+<option value="BINANCE:XRPUSDT">XRP / USDT</option>
+<option value="BINANCE:DOGEUSDT">DOGE / USDT</option>
+</select></div>
+<div><label class="label">Temporalidad</label><select class="field" id="swapTvInterval">
+<option value="1">1 minuto</option><option value="5">5 minutos</option>
+<option value="15">15 minutos</option><option value="60" selected>1 hora</option>
+<option value="240">4 horas</option><option value="D">1 día</option><option value="W">1 semana</option>
+</select></div></div>
+<div id="tv_chart_swap" class="chart" style="margin-top:12px"></div>
+<div class="status" id="swapTvStatus">Gráfico de TradingView</div>
 
-<section class="view" id="history">
- <div class="card"><div class="item-head"><h2>Historial demo</h2><button class="small-btn" id="clearHistory">Borrar historial</button></div><div id="historyList" class="empty">Todavía no hay operaciones cerradas.</div></div>
+    <label class="label">Red del intercambio</label><select class="field" id="swapNetwork"><option value="56">BNB Smart Chain (BEP-20)</option><option value="1">Ethereum (ERC-20)</option><option value="tron">TRON (TRC-20)</option></select>
+    <div class="row"><div><label class="label">Pagar con</label><select class="field" id="tokenIn"></select></div><div><label class="label">Recibir</label><select class="field" id="tokenOut"></select></div></div>
+    <label class="label">Cantidad a intercambiar</label><input class="field" id="swapAmount" type="number" min="0" step="any" placeholder="0.0">
+    <div class="row"><div><label class="label">Slippage máximo</label><select class="field" id="slippage"><option value="0.5">0.5%</option><option value="1" selected>1%</option><option value="2">2%</option></select></div><div><label class="label">Ruta</label><div class="field" id="routeLabel">DEX de la red</div></div></div>
+    <div class="row" style="margin-top:10px"><div class="metric"><small>RECIBIR APROX.</small><strong id="quoteOut">—</strong></div><div class="metric"><small>MÍNIMO RECIBIDO</small><strong id="quoteMin">—</strong></div></div><div class="metric" style="margin-top:9px"><small>PRECIO ESTIMADO POR 1 UNIDAD</small><strong id="quoteUnit">—</strong></div>
+    <button class="action" id="quoteBtn">Consultar cotización</button><button class="action primary" id="executeBtn" disabled>Confirmar swap real</button>
+    <div class="status" id="swapStatus">Conecta una wallet y selecciona la red correspondiente.</div>
+    <div class="notice">La cotización no garantiza el resultado final. Se requiere saldo para el activo y para gas. Revisa el contrato del token antes de aprobar. El código no contiene claves privadas ni pide frases semilla.</div>
+  </div>
+  <div class="card"><div class="eyebrow">Redes disponibles</div><div class="tokenline"><span class="tokenname">BNB Smart Chain</span><span class="small">PancakeSwap V2 · EVM</span></div><div class="tokenline"><span class="tokenname">Ethereum</span><span class="small">Uniswap V2 · EVM</span></div><div class="tokenline"><span class="tokenname">TRON</span><span class="small">SunSwap · TronWeb</span></div><p class="muted">Los intercambios requieren direcciones de token verificadas y liquidez. TRON está preparado visualmente, pero no habilitado para operaciones: falta integrar y verificar la wallet TRON, contratos SunSwap y rutas TRC-20. No se habilitan tokens arbitrarios automáticamente.</p></div>
+</section>
+<section class="view" id="demo">
+  <div class="card"><div class="card-head"><div><div class="eyebrow">Paper trading</div><h2 style="margin:5px 0">Cuenta de práctica</h2></div><span class="pill gold">DINERO VIRTUAL</span></div>
+<div class="row">
+<div><label class="label">Gráfico · símbolo</label><select class="field" id="demoTvSymbol">
+<option value="BINANCE:BTCUSDT">BTC / USDT</option>
+<option value="BINANCE:ETHUSDT">ETH / USDT</option>
+<option value="BINANCE:BNBUSDT">BNB / USDT</option>
+<option value="BINANCE:TRXUSDT">TRX / USDT</option>
+<option value="BINANCE:SOLUSDT">SOL / USDT</option>
+<option value="BINANCE:XRPUSDT">XRP / USDT</option>
+<option value="BINANCE:DOGEUSDT">DOGE / USDT</option>
+</select></div>
+<div><label class="label">Temporalidad</label><select class="field" id="demoTvInterval">
+<option value="1">1 minuto</option><option value="5">5 minutos</option>
+<option value="15">15 minutos</option><option value="60" selected>1 hora</option>
+<option value="240">4 horas</option><option value="D">1 día</option><option value="W">1 semana</option>
+</select></div></div>
+<div id="tv_chart_demo" class="chart" style="margin-top:12px"></div>
+<div class="status" id="demoTvStatus">Gráfico de TradingView</div>
+<div class="balance" id="demoBalance">$10,000.00</div><div class="metrics"><div class="metric"><small>P/L CERRADO</small><strong id="demoPnl">$0.00</strong></div><div class="metric"><small>OPERACIONES</small><strong id="demoCount">0</strong></div><div class="metric"><small>WIN RATE</small><strong id="demoWin">0%</strong></div></div><div class="metrics"><div class="metric"><small>P/L FLOTANTE</small><strong id="demoFloat">$0.00</strong></div><div class="metric"><small>PATRIMONIO TOTAL</small><strong id="demoEquity">$10,000.00</strong></div><div class="metric"><small>RENDIMIENTO</small><strong id="demoReturn">0%</strong></div></div><div class="small" id="demoEquityStatus">Patrimonio calculado con las cotizaciones disponibles.</div>
+<div class="card" style="margin-top:12px">
+  <div class="card-head"><h3>Evolución del patrimonio</h3><span class="pill">DEMO</span></div>
+  <div class="small" id="equityChartInfo">Esperando datos de patrimonio...</div>
+  <canvas id="equityChart" style="display:block;width:100%;height:190px"></canvas>
+  <details style="margin-top:12px">
+    <summary style="cursor:pointer">Ver fechas y horas de las muestras</summary>
+    <div id="equityChartLog" class="small" style="margin-top:10px"></div>
+  </details>
+</div>
+<button class="action" id="resetDemo">Reiniciar demo</button></div>
+  <div class="card"><div class="card-head"><h2>Simular operación</h2><span class="pill">Sin fondos reales</span></div><label class="label">Activo</label><select class="field" id="demoAsset"><option>BTCUSDT</option><option>ETHUSDT</option><option>BNBUSDT</option><option>TRXUSDT</option><option>SOLUSDT</option></select><div class="row"><div><label class="label">Dirección</label><select class="field" id="demoSide"><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select></div><div><label class="label">Riesgo</label><select class="field" id="demoRisk"><option value=".5">0.5%</option><option value="1" selected>1%</option><option value="2">2%</option></select></div></div><div class="row"><div><label class="label">Entrada</label><input class="field" id="demoEntry" type="number" min="0" placeholder="Precio entrada"></div><div><label class="label">Stop Loss</label><input class="field" id="demoStop" type="number" min="0" placeholder="Stop Loss"></div></div><label class="label">Take Profit</label><input class="field" id="demoTarget" type="number" min="0" placeholder="Take Profit"><button class="action primary" id="openDemo">Abrir operación demo</button><div class="status" id="demoStatus">La simulación no envía órdenes al mercado.</div></div>
+  <div class="card"><h3>Operaciones abiertas</h3><div id="demoOpen" class="muted">No hay operaciones abiertas.</div></div>
+</section>
+<section class="view" id="wallet">
+  <div class="card"><div class="eyebrow">Wallet connection</div><h2 style="margin:5px 0 14px">Tu wallet</h2><div class="row"><div class="metric"><small>CUENTA</small><strong id="walletAddress">No conectada</strong></div><div class="metric"><small>RED</small><strong id="walletNetwork">—</strong></div></div><div class="row" style="margin-top:10px"><button class="action primary" id="safePalBtn">Conectar wallet del navegador</button><button class="action" id="metaMaskBtn">Conectar wallet del navegador</button></div><button class="action" id="connectTronBtn">Conectar wallet TRON</button><div class="status" id="tronStatus">Conexión TRON independiente. Solo lectura de saldos.</div><label class="label">Cambiar red EVM</label><select class="field" id="walletChain"><option value="56">BNB Smart Chain</option><option value="1">Ethereum</option></select><button class="action" id="switchChain">Cambiar red de wallet</button><div class="status" id="walletStatus">En móvil, abre esta página desde el navegador DApp de SafePal o un navegador con MetaMask.</div><div class="notice">SafePal y MetaMask pueden exponer un proveedor EVM, pero esta versión usa el proveedor que inyecta el navegador. Para elegir entre ambas en un navegador con varias wallets hace falta selección EIP-6963. TRON usa una interfaz separada (TronLink/TronWeb); no se debe asumir que una wallet EVM también firma transacciones TRON.</div></div>
+  <div class="card"><div class="eyebrow">Wallet balances</div><div class="tokenline"><span class="tokenname">BNB / ETH / gas</span><strong id="nativeBalance">—</strong></div><div class="tokenline"><span class="tokenname">USDT</span><strong id="stableBalance">—</strong></div></div>
+
+  <div class="card">
+    <div class="eyebrow">TRON wallet balances</div>
+    <div class="tokenline"><span class="tokenname">Dirección TRON</span><strong id="tronWalletAddress">No conectada</strong></div>
+    <div class="tokenline"><span class="tokenname">TRX</span><strong id="tronBalance">—</strong></div>
+    <div class="tokenline"><span class="tokenname">USDT TRC-20</span><strong id="tronUsdtBalance">—</strong></div>
+  </div>
+</section>
+<section class="view" id="history"><div class="card"><div class="card-head"><h2>Historial demo</h2><button class="ghost" id="clearHistory">Borrar</button></div><div id="historyList" class="muted">Todavía no hay operaciones cerradas.</div></div>
+<div class="card">
+  <div class="card-head"><h2>Estadísticas de trading</h2><span class="pill">DEMO</span></div>
+  <label class="label" for="statsPeriod">PERÍODO DE ESTADÍSTICAS</label>
+  <select class="field" id="statsPeriod">
+    <option value="today">Hoy</option>
+    <option value="7">Últimos 7 días</option>
+    <option value="30">Últimos 30 días</option>
+    <option value="all" selected>Todo el historial</option>
+  </select>
+  <div class="metrics">
+    <div class="metric"><small>BENEFICIO MEDIO</small><strong id="statAvgWin">—</strong></div>
+    <div class="metric"><small>PÉRDIDA MEDIA</small><strong id="statAvgLoss">—</strong></div>
+    <div class="metric"><small>FACTOR DE BENEFICIO</small><strong id="statProfitFactor">—</strong></div>
+    <div class="metric"><small>MEJOR OPERACIÓN</small><strong id="statBest">—</strong></div>
+    <div class="metric"><small>PEOR OPERACIÓN</small><strong id="statWorst">—</strong></div>
+    <div class="metric"><small>GANADORAS / PERDEDORAS</small><strong id="statWinLoss">0 / 0</strong></div>
+  </div>
+  <div class="small" id="statTotal">Se calculará al cerrar operaciones.</div>
+</div>
+
+<div class="card" id="tradingCalendar" style="margin-top:14px">
+  <div class="card-head">
+    <h2>Calendario de trading</h2>
+    <span class="pill">DEMO</span>
+  </div>
+  <div class="tokenline">
+    <button class="ghost" id="calendarPrev">‹ Anterior</button>
+    <strong id="calendarMonth">—</strong>
+    <button class="ghost" id="calendarNext">Siguiente ›</button>
+  </div>
+  <div id="calendarGrid" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px"></div>
+  <div class="small" id="calendarSummary" style="margin-top:12px">Resultados del mes.</div>
+  <div class="small" style="margin-top:8px">Verde: día positivo · Rojo: día negativo · Gris: sin operaciones</div>
+</div>
+
+<div class="card" id="assetStatsCard" style="margin-top:14px">
+  <div class="card-head">
+    <h2>Análisis por activo</h2>
+    <span class="pill">DEMO</span>
+  </div>
+  <div class="small">Resultados de operaciones cerradas · Ordenados por beneficio neto</div>
+  <div id="assetStatsList" style="margin-top:12px">
+    Todavía no hay operaciones cerradas.
+  </div>
+  <div class="small" style="margin-top:10px">
+    El porcentaje de aciertos excluye las operaciones sin ganancia ni pérdida.
+  </div>
+</div>
 </section>
 </main>
-<div class="status">eRRe Coin · Trading Terminal · Experimental</div>
-
+<div class="footer">eRRe Coin · Experimental · Verifica siempre las transacciones en el explorador oficial de cada red.</div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const API='https://data-api.binance.vision/api/v3';
-const ROUTER='0x10ED43C718714eb63d5aA57B78B54704E256024E';
-const WBNB='0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc0955';
-const USDT='0x55d398326f99059fF775485246999027B3197955';
-const routerAbi=[
-'function getAmountsOut(uint amountIn,address[] path) view returns(uint[] amounts)',
-'function swapExactETHForTokens(uint amountOutMin,address[] path,address to,uint deadline) payable returns(uint[] amounts)',
-'function swapExactTokensForETH(uint amountIn,uint amountOutMin,address[] path,address to,uint deadline) returns(uint[] amounts)',
-'function swapExactTokensForTokens(uint amountIn,uint amountOutMin,address[] path,address to,uint deadline) returns(uint[] amounts)'
-];
-const ercAbi=[
-'function decimals() view returns(uint8)',
-'function allowance(address,address) view returns(uint256)',
-'function approve(address,uint256) returns(bool)',
-'function balanceOf(address) view returns(uint256)'
-];
-const KEY='errecoin_demo_v5';
-let state=readState(),prices={},walletProvider=null,signer=null,walletAddress=null,readProvider=null,lastQuote=null;
-let demoChart=null,mainChart=null,swapChart=null;
-let demoSeries=null,mainSeries=null,swapSeries=null;
-let demoLines={},dragLine=null,dragging=false;
-let ws=null,wsSymbol='',wsInterval='';
-function readState(){try{let s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.open)&&Array.isArray(s.closed)&&Number.isFinite(s.balance))return s}catch(e){}return{balance:10000,initial:10000,open:[],closed:[]}}
-function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function applyTheme(){
+  const theme=localStorage.getItem('errecoin_theme')==='light'?'light':'dark';
+  document.body.dataset.theme=theme;
+  $('themeToggle').textContent=theme==='light'?'☾ OSCURO':'☼ CLARO';
+}
+
+const CHAINS={
+  56:{name:'BNB Smart Chain',symbol:'BNB',rpc:'https://bsc-dataseed.bnbchain.org',explorer:'https://bscscan.com',router:'0x10ED43C718714eb63d5aA57B78B54704E256024E',wrapped:'0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc0955',stable:'0x55d398326f99059fF775485246999027B3197955',tokens:[
+    {s:'BNB',a:'native',d:18},{s:'WBNB',a:'0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc0955',d:18},{s:'USDT',a:'0x55d398326f99059fF775485246999027B3197955',d:18},{s:'ETH',a:'0x2170Ed0880ac9A755fd29B2688956BD959F933F8',d:18},{s:'CAKE',a:'0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82',d:18},{s:'BTCB',a:'0x7130d2A12B9BCbFAe4f2634d864A1Ee1Ce3Ead9c',d:18},{s:'DOGE',a:'0xbA2aE424d960c26247Dd6c32edC70B295c744C43',d:8}]},
+  1:{name:'Ethereum',symbol:'ETH',rpc:'https://cloudflare-eth.com',explorer:'https://etherscan.io',router:'0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D',wrapped:'0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2',stable:'0xdAC17F958D2ee523a2206206994597C13D831ec7',tokens:[
+    {s:'ETH',a:'native',d:18},{s:'WETH',a:'0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2',d:18},{s:'USDT',a:'0xdAC17F958D2ee523a2206206994597C13D831ec7',d:6},{s:'USDC',a:'0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',d:6},{s:'WBTC',a:'0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599',d:8},{s:'DAI',a:'0x6B175474E89094C44Da98b954EedeAC495271d0F',d:18}]}
+};
+const ROUTER_ABI=['function getAmountsOut(uint amountIn,address[] path) view returns(uint[] amounts)','function swapExactETHForTokens(uint amountOutMin,address[] path,address to,uint deadline) payable returns(uint[] amounts)','function swapExactTokensForETH(uint amountIn,uint amountOutMin,address[] path,address to,uint deadline) returns(uint[] amounts)','function swapExactTokensForTokens(uint amountIn,uint amountOutMin,address[] path,address to,uint deadline) returns(uint[] amounts)'];
+const ERC_ABI=['function decimals() view returns(uint8)','function balanceOf(address) view returns(uint256)','function allowance(address,address) view returns(uint256)','function approve(address,uint256) returns(bool)'];
+let provider=null,signer=null,account=null,providerKind='',quoteState=null;
+let demo=loadDemo();
+let demoPrices={};
+function loadDemo(){try{const x=JSON.parse(localStorage.getItem('errecoin_demo_v6'));if(x&&Number.isFinite(x.balance)&&Array.isArray(x.open)&&Array.isArray(x.closed))return x}catch(e){}return{balance:10000,initial:10000,open:[],closed:[]}}
+function saveDemo(){localStorage.setItem('errecoin_demo_v6',JSON.stringify(demo))}
 function money(n){return Number(n).toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2})}
 function fmt(n,d=6){return Number(n).toLocaleString('en-US',{maximumFractionDigits:d})}
-function status(id,msg,color){$(id).textContent=msg;$(id).style.color=color||'var(--muted)'}
-function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function currentAsset(){return $('asset').value}
-function activePrice(){return prices[currentAsset()]||0}
-function riskCash(){return state.balance*Number($('risk').value)/100}
-function initChart(id){const el=$(id);if(!window.LightweightCharts){el.textContent='No se pudo cargar el gráfico.';return null}
-const chart=LightweightCharts.createChart(el,{width:el.clientWidth,height:el.clientHeight,layout:{background:{color:'#10151c'},textColor:'#c5ced8'},grid:{vertLines:{color:'#202630'},horzLines:{color:'#202630'}},rightPriceScale:{borderColor:'#303945'},timeScale:{borderColor:'#303945',timeVisible:true},crosshair:{mode:0}});
-const series=chart.addCandlestickSeries({upColor:'#0ecb81',downColor:'#f6465d',borderUpColor:'#0ecb81',borderDownColor:'#f6465d',wickUpColor:'#0ecb81',wickDownColor:'#f6465d'});
-new ResizeObserver(()=>chart.applyOptions({width:el.clientWidth,height:el.clientHeight})).observe(el);
-return{chart,series,el}}
-async function loadCandles(symbol,interval,series,statusId){
-try{
-const products={
-BTCUSDT:"BTC-USD",ETHUSDT:"ETH-USD",
-BNBUSDT:"BNB-USD",SOLUSDT:"SOL-USD",
-XRPUSDT:"XRP-USD",ADAUSDT:"ADA-USD",
-DOGEUSDT:"DOGE-USD"
-};
-const product=products[symbol]||"BTC-USD";
-const granularity={"1m":60,"5m":300,"15m":900,"1h":3600,"4h":21600,"1d":86400}[interval]||3600;
-const url="https://api.exchange.coinbase.com/products/"+product+"/candles?granularity="+granularity;
-const response=await fetch(url,{headers:{"Accept":"application/json"}});
-if(!response.ok)throw Error("Coinbase HTTP "+response.status);
-const data=await response.json();
-if(!Array.isArray(data)||!data.length)throw Error("No llegaron velas");
-const candles=data.slice().reverse().map(k=>({
-time:Number(k[0]),open:Number(k[3]),high:Number(k[2]),
-low:Number(k[1]),close:Number(k[4])
-}));
-series.setData(candles);
-status(statusId,product+" · Coinbase conectado","var(--green)");
-return candles;
-}catch(error){
-console.error("Error gráfico:",error);
-status(statusId,"Error gráfico: "+error.message,"var(--red)");
-return [];
-}}
-async function refreshAllCharts(){
-try{
-if(demoSeries)await loadCandles(currentAsset(),$('demoInterval').value,demoSeries,'demoStatus');
-if(mainSeries)await loadCandles($('chartSymbol').value,$('chartInterval').value,mainSeries,'chartStatus');
-if(swapSeries)await loadCandles($('swapChartSymbol').value,$('swapChartInterval').value,swapSeries,'swapChartStatus');
-}catch(e){console.error('Actualización de gráficos:',e)}
-}
-setInterval(refreshAllCharts,10000);
+function setStatus(id,msg,bad=false){$(id).textContent=msg;$(id).style.color=bad?'var(--red)':'var(--muted)'}
+function activeChain(){return $('swapNetwork').value}
+function invalidateQuote(){quoteState=null;$('quoteOut').textContent='—';$('quoteMin').textContent='—';$('quoteUnit').textContent='—';$('executeBtn').disabled=true}
 
-function coinbaseProduct(symbol){
-const map={
-BTCUSDT:"BTC-USD",ETHUSDT:"ETH-USD",BNBUSDT:"BNB-USD",
-SOLUSDT:"SOL-USD",XRPUSDT:"XRP-USD",ADAUSDT:"ADA-USD",
-DOGEUSDT:"DOGE-USD"
-};
-if(!map[symbol])throw Error("Activo no disponible en Coinbase: "+symbol);
-return map[symbol];
+function showView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
+  if(name==='wallet')refreshBalances();
+  if(name==='demo')loadTradingView('demo');
+  if(name==='swap')loadTradingView('swap');
 }
-async function getPrice(symbol){
-const product=coinbaseProduct(symbol);
-const r=await fetch("https://api.exchange.coinbase.com/products/"+product+"/ticker",{headers:{"Accept":"application/json"},cache:"no-store"});
-if(!r.ok)throw Error("Precio Coinbase no disponible");
-const d=await r.json();
-return Number(d.price);
-}
-function addLine(name,price,color,title){if(!demoSeries)return;if(demoLines[name])demoSeries.removePriceLine(demoLines[name]);demoLines[name]=demoSeries.createPriceLine({price,color,lineWidth:2,lineStyle:2,axisLabelVisible:true,title})}
-function updateLines(){const e=Number($('entry').value),s=Number($('stop').value),t=Number($('target').value);if(e>0)addLine('entry',e,'#f3ba2f','ENTRADA');if(s>0)addLine('stop',s,'#f6465d','SL');if(t>0)addLine('target',t,'#0ecb81','TP');updateRisk()}
-function updateRisk(){const risk=riskCash(),e=Number($('entry').value),s=Number($('stop').value),t=Number($('target').value);$('riskCash').textContent=money(risk);if(e>0&&s>0&&e!==s){const q=risk/Math.abs(e-s),win=t>0?Math.abs(t-e)*q:0;$('positionSize').textContent=fmt(q,8);$('potentialLoss').textContent='-'+money(risk);$('potentialWin').textContent=t>0?'+'+money(win):'—';$('rrInfo').textContent=t>0?'Relación riesgo/beneficio: '+(win/risk).toFixed(2)+'R':'Introduce el TP para calcular el ratio.'}else{$('positionSize').textContent='—';$('potentialWin').textContent='—';$('potentialLoss').textContent='—';$('rrInfo').textContent='Introduce entrada y Stop Loss.'}}
-function setupDragging(){
-const el=$('demoChart');
-el.style.touchAction='none';
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>showView(b.dataset.goto));
 
-function finishDrag(){
-dragging=false;
-dragLine=null;
+function loadTradingView(where){
+  const isDemo=where==='demo';
+  const symbolId=isDemo?'demoTvSymbol':'swapTvSymbol';
+  const intervalId=isDemo?'demoTvInterval':'swapTvInterval';
+  const chartId=isDemo?'tv_chart_demo':'tv_chart_swap';
+  const statusId=isDemo?'demoTvStatus':'swapTvStatus';
+  const sym=$(symbolId).value, interval=$(intervalId).value;
+  if(!window.TradingView){
+    setStatus(statusId,'TradingView no se pudo cargar. Comprueba la conexión.',true);
+    return;
+  }
+  $(chartId).innerHTML='';
+  new TradingView.widget({
+    autosize:true,symbol:sym,interval:interval,timezone:'Etc/UTC',
+    theme:document.body.dataset.theme==='light'?'light':'dark',
+    style:'1',locale:'es',enable_publishing:false,
+    allow_symbol_change:true,
+    withdateranges:true,
+    hide_top_toolbar:false,
+    hide_side_toolbar:false,
+    hide_legend:false,
+    save_image:true,
+    studies:['STD;RSI','STD;MACD','STD;Volume'],
+    container_id:chartId
+  });
+  setStatus(statusId,'TradingView · '+sym);
 }
-
-el.addEventListener('pointerdown',e=>{
-if(!demoChart||!demoSeries)return;
-const rect=el.getBoundingClientRect();
-const y=e.clientY-rect.top;
-let best=null;
-let dist=28;
-
-for(const [name,id] of [['entry','entry'],['stop','stop'],['target','target']]){
-const price=Number($(id).value);
-if(!(price>0))continue;
-const py=demoSeries.priceToCoordinate(price);
-if(py!==null&&Number.isFinite(py)&&Math.abs(py-y)<dist){
-dist=Math.abs(py-y);
-best=name;
-}
-}
-
-if(best){
-e.preventDefault();
-dragLine=best;
-dragging=true;
-el.setPointerCapture(e.pointerId);
-}
+['demo','swap'].forEach(where=>{
+  const prefix=where==='demo'?'demo':'swap';
+  $(prefix+'TvSymbol').onchange=()=>loadTradingView(where);
+  $(prefix+'TvInterval').onchange=()=>loadTradingView(where);
 });
+$('themeToggle').onclick=()=>{
+  const next=document.body.dataset.theme==='light'?'dark':'light';
+  localStorage.setItem('errecoin_theme',next);
+  applyTheme();
+  const active=document.querySelector('.view.active');
+  if(active?.id==='demo'||active?.id==='swap')loadTradingView(active.id);
+};
+function selectedProvider(){if(window.ethereum)return window.ethereum;return null}
+async function connectEvm(kind='auto'){try{const eth=selectedProvider();if(!eth)throw Error('No se detectó un proveedor EVM. Abre SafePal DApp Browser o MetaMask.');provider=new ethers.providers.Web3Provider(eth,'any');await provider.send('eth_requestAccounts',[]);signer=provider.getSigner();account=await signer.getAddress();providerKind=kind;const net=await provider.getNetwork();updateWalletUI(net.chainId);setStatus('walletStatus','Wallet conectada mediante '+(kind==='auto'?'proveedor detectado':kind)+'.');setStatus('swapStatus','Wallet conectada. Selecciona la misma red que la wallet.');eth.removeAllListeners?.('chainChanged');eth.on?.('chainChanged',()=>location.reload());eth.on?.('accountsChanged',()=>location.reload());await refreshBalances();return true}catch(e){setStatus('walletStatus',e.message||'No se pudo conectar.',true);return false}}
 
-el.addEventListener('pointermove',e=>{
-if(!dragging||!dragLine||!demoSeries)return;
-const rect=el.getBoundingClientRect();
-const price=demoSeries.coordinateToPrice(e.clientY-rect.top);
+const TRON_USDT = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
 
-if(price!==null&&Number.isFinite(price)&&price>0){
-$(dragLine).value=Number(price).toPrecision(10);
-updateLines();
+async function connectTronWallet(){
+  const btn = $('connectTronBtn');
+  btn.disabled = true;
+  try {
+    let tw = null;
+    let address = '';
+
+    if (window.SafePalHook) {
+      if (!window.tronWeb?.ready) {
+        await window.SafePalHook.request({method:'tron_requestAccounts'});
+      }
+      tw = window.tronWeb;
+      address = window.SafePalHook.defaultAddress?.base58 ||
+                tw?.defaultAddress?.base58 || '';
+    } else if (window.tron?.request) {
+      await window.tron.request({method:'eth_requestAccounts'});
+      tw = window.tron.tronWeb;
+      address = tw?.defaultAddress?.base58 || '';
+    } else if (window.tronLink?.request) {
+      await window.tronLink.request({method:'tron_requestAccounts'});
+      tw = window.tronLink.tronWeb;
+      address = tw?.defaultAddress?.base58 || '';
+    } else {
+      throw Error('No se detectó SafePal TRON ni TronLink. Abre eRRe Coin desde el navegador DApp de tu wallet.');
+    }
+
+    if (!tw || !address || !tw.isAddress(address)) {
+      throw Error('La wallet no entregó una dirección TRON válida. Comprueba que esté desbloqueada y autorizada.');
+    }
+
+    const trxSun = await tw.trx.getBalance(address);
+    const usdt = await tw.contract().at(TRON_USDT);
+    const usdtRaw = await usdt.balanceOf(address).call();
+
+    $('tronWalletAddress').textContent =
+      address.slice(0,7) + '…' + address.slice(-5);
+    $('tronBalance').textContent =
+      (Number(trxSun) / 1e6).toFixed(6) + ' TRX';
+    $('tronUsdtBalance').textContent =
+      (Number(usdtRaw.toString()) / 1e6).toFixed(4) + ' USDT';
+
+    setStatus('tronStatus','Wallet TRON conectada. Saldos consultados; no se ha enviado ninguna transacción.');
+  } catch(e) {
+    setStatus('tronStatus',e.message || 'No se pudo conectar la wallet TRON.',true);
+  } finally {
+    btn.disabled = false;
+  }
 }
-});
 
-el.addEventListener('pointerup',finishDrag);
-el.addEventListener('pointercancel',finishDrag);
-el.addEventListener('lostpointercapture',finishDrag);
-}
-async function loadDemoChart(){if(!demoChart){demoChart=initChart('demoChart');if(!demoChart)return;demoSeries=demoChart.series;setupDragging()}await loadCandles(currentAsset(),$('demoInterval').value,demoSeries,'demoStatus');updateLines()}
-async function loadMainChart(){if(!mainChart){mainChart=initChart('mainChart');if(!mainChart)return;mainSeries=mainChart.series}await loadCandles($('chartSymbol').value,$('chartInterval').value,mainSeries,'chartStatus')}
-async function loadSwapChart(){if(!swapChart){swapChart=initChart('swapChart');if(!swapChart)return;swapSeries=swapChart.series}await loadCandles($('swapChartSymbol').value,$('swapChartInterval').value,swapSeries,'swapChartStatus')}
-function subscribePrice(symbol){
-if(ws){ws.close();ws=null}
-wsSymbol=symbol;
+$('connectTronBtn').onclick = connectTronWallet;
+
+function updateWalletUI(chain){$('walletAddress').textContent=account?account.slice(0,7)+'…'+account.slice(-5):'No conectada';$('homeWallet').textContent=account?'Conectada':'Desconectada';$('walletNetwork').textContent=CHAINS[chain]?.name||('Chain '+chain);$('homeNetwork').textContent=CHAINS[chain]?.symbol||'EVM';$('connectBtn').textContent=account?account.slice(0,5)+'…'+account.slice(-4):'Conectar wallet';$('networkQuick').textContent=(CHAINS[chain]?.symbol||'EVM')+' ▾'}
+$('connectBtn').onclick=()=>connectEvm('auto');$('safePalBtn').onclick=()=>connectEvm('SafePal / proveedor del navegador');$('metaMaskBtn').onclick=()=>connectEvm('MetaMask');
+$('switchChain').onclick=async()=>{try{if(!window.ethereum)throw Error('No hay wallet EVM conectada.');const id=$('walletChain').value;await window.ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x'+Number(id).toString(16)}]});setStatus('walletStatus','Red cambiada.');await refreshBalances()}catch(e){setStatus('walletStatus',e.message||'No se pudo cambiar la red.',true)}};
+async function refreshBalances(){if(!provider||!account)return;try{const net=await provider.getNetwork();updateWalletUI(net.chainId);const native=await provider.getBalance(account);$('nativeBalance').textContent=fmt(ethers.utils.formatEther(native),6)+' '+(CHAINS[net.chainId]?.symbol||'');if(CHAINS[net.chainId]){const c=new ethers.Contract(CHAINS[net.chainId].stable,ERC_ABI,provider);const [b,d]=await Promise.all([c.balanceOf(account),c.decimals()]);$('stableBalance').textContent=fmt(ethers.utils.formatUnits(b,d),4)+' USDT'}else $('stableBalance').textContent='Red no compatible'}catch(e){$('nativeBalance').textContent='No disponible';$('stableBalance').textContent='No disponible'}}
+function populateTokens(){const network=activeChain();const tokens=network==='tron'?[{s:'TRX',a:'native',d:6},{s:'USDT',a:'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t',d:6},]:CHAINS[network].tokens;for(const id of ['tokenIn','tokenOut']){$(id).innerHTML=tokens.map(t=>`<option value="${t.s}">${t.s}</option>`).join('')}if(network==='56'){$('tokenIn').value='BNB';$('tokenOut').value='USDT'}else if(network==='1'){$('tokenIn').value='ETH';$('tokenOut').value='USDT'}else{$('tokenIn').value='TRX';$('tokenOut').value='USDT'}$('routeLabel').textContent=network==='56'?'PancakeSwap V2':network==='1'?'Uniswap V2':'SunSwap · próximamente';invalidateQuote()}
+$('swapNetwork').onchange=()=>{populateTokens();setStatus('swapStatus','Red seleccionada. Cambia también la red en la wallet antes de cotizar.')};
+['tokenIn','tokenOut','swapAmount','slippage'].forEach(id=>$(id).addEventListener('input',invalidateQuote));
+['tokenIn','tokenOut'].forEach(id=>$(id).addEventListener('change',invalidateQuote));
+function getToken(chain,symbol){return CHAINS[chain].tokens.find(t=>t.s===symbol)}
+function pathFor(chain,from,to){const cfg=CHAINS[chain],a=getToken(chain,from),b=getToken(chain,to);if(!a||!b)throw Error('Token no configurado.');const aa=a.a==='native'?cfg.wrapped:a.a,bb=b.a==='native'?cfg.wrapped:b.a;if(aa.toLowerCase()===bb.toLowerCase())throw Error('Selecciona dos tokens diferentes.');return{path:[aa,bb],a,b}}
+async function getDecimals(token,provider){if(token.a==='native')return token.d;try{return Number(await new ethers.Contract(token.a,ERC_ABI,provider).decimals())}catch(e){return token.d}}
+async function getQuote(){try{invalidateQuote();const chain=Number(activeChain());if(Number.isNaN(chain))throw Error('Red no válida.');if(![1,56].includes(chain))throw Error('TRON está visible como red prevista, pero su swap real aún no está habilitado. No se enviará ninguna transacción.');if(!provider||!signer)throw Error('Conecta SafePal o MetaMask primero.');const net=await provider.getNetwork();if(net.chainId!==chain)throw Error('La wallet está en otra red. Cambia la red de la wallet.');const from=$('tokenIn').value,to=$('tokenOut').value,amount=$('swapAmount').value;if(!(Number(amount)>0)||from===to)throw Error('Comprueba la cantidad y los tokens.');const {path,a,b}=pathFor(chain,from,to);const [df,dt]=await Promise.all([getDecimals(a,provider),getDecimals(b,provider)]);const amountIn=ethers.utils.parseUnits(amount,df);const router=new ethers.Contract(CHAINS[chain].router,ROUTER_ABI,provider);const amounts=await router.getAmountsOut(amountIn,path);const bps=Math.round(Number($('slippage').value)*100);const minOut=amounts[amounts.length-1].mul(10000-bps).div(10000);const output=ethers.utils.formatUnits(amounts[amounts.length-1],dt),minimum=ethers.utils.formatUnits(minOut,dt);$('quoteOut').textContent=fmt(output,8)+' '+to;$('quoteMin').textContent=fmt(minimum,8)+' '+to;$('quoteUnit').textContent='1 '+from+' ≈ '+fmt(Number(output)/Number(amount),8)+' '+to;quoteState={chain,from,to,a,b,path,df,dt,amountIn,minOut,quotedAt:Date.now(),output};$('executeBtn').disabled=false;setStatus('swapStatus','Cotización obtenida. Revisa el mínimo y confirma solo si reconoces los tokens y el router.')}catch(e){setStatus('swapStatus',e.reason||e.message||'No se pudo cotizar.',true);invalidateQuote()}}
+async function executeSwap(){try{const q=quoteState;if(!q||Date.now()-q.quotedAt>30000)throw Error('Cotización vencida. Consulta nuevamente.');if(!signer||!account)throw Error('Conecta tu wallet.');const net=await provider.getNetwork();if(net.chainId!==q.chain)throw Error('La red de la wallet cambió.');if(!confirm(`SWAP REAL\nRed: ${CHAINS[q.chain].name}\nDe: ${q.from} ${$('swapAmount').value}\nAprox.: ${fmt(q.output,8)} ${q.to}\nMínimo: ${ethers.utils.formatUnits(q.minOut,q.dt)} ${q.to}\n\n¿Has verificado el token y deseas continuar?`))return;$('executeBtn').disabled=true;const router=new ethers.Contract(CHAINS[q.chain].router,ROUTER_ABI,signer),deadline=Math.floor(Date.now()/1000)+180;let tx;if(q.a.a==='native'){tx=await router.swapExactETHForTokens(q.minOut,q.path,account,deadline,{value:q.amountIn})}else{const token=new ethers.Contract(q.a.a,ERC_ABI,signer);const allowance=await token.allowance(account,CHAINS[q.chain].router);if(allowance.lt(q.amountIn)){setStatus('swapStatus','Solicitando aprobación del token…');const approval=await token.approve(CHAINS[q.chain].router,q.amountIn);setStatus('swapStatus','Esperando confirmación de aprobación…');await approval.wait()}if(q.b.a==='native')tx=await router.swapExactTokensForETH(q.amountIn,q.minOut,q.path,account,deadline);else tx=await router.swapExactTokensForTokens(q.amountIn,q.minOut,q.path,account,deadline)}setStatus('swapStatus','Transacción enviada: '+tx.hash);const receipt=await tx.wait();setStatus('swapStatus','Swap confirmado en bloque '+receipt.blockNumber+'. Hash: '+tx.hash);quoteState=null;await refreshBalances()}catch(e){setStatus('swapStatus',e.reason||e.message||'Transacción cancelada o fallida.',true)}finally{$('executeBtn').disabled=!quoteState}}
+$('quoteBtn').onclick=getQuote;$('executeBtn').onclick=executeSwap;
+$('networkQuick').onclick=()=>showView('swap');
+
+
+let equityHistory=[];
 try{
-const product=coinbaseProduct(symbol);
-ws=new WebSocket("wss://ws-feed.exchange.coinbase.com");
-ws.onopen=()=>{
-ws.send(JSON.stringify({
-type:"subscribe",
-product_ids:[product],
-channels:["ticker"]
-}));
-};
-ws.onmessage=e=>{
-const d=JSON.parse(e.data);
-if(d.type!=="ticker"||d.product_id!==product)return;
-const p=Number(d.price);
-if(!Number.isFinite(p)||p<=0)return;
-prices[symbol]=p;
-if(symbol===currentAsset()){
-$("livePrice").textContent=fmt(p,8)+" USD";
-if(!$("entry").dataset.manual){
-$("entry").value=p;
-updateLines();
-}
-}
-for(const t of [...state.open]){
-if(t.asset!==symbol)continue;
-t.lastPrice=p;
-const sl=t.side==="LONG"?p<=t.sl:p>=t.sl;
-const tp=t.side==="LONG"?p>=t.tp:p<=t.tp;
-if(sl)closeTrade(t.id,t.sl,"Stop Loss");
-else if(tp)closeTrade(t.id,t.tp,"Take Profit");
-}
-render();
-};
-ws.onerror=()=>status("demoStatus","Conexión en vivo interrumpida. Reintentando al cambiar de activo.","var(--red)");
-}catch(e){
-status("demoStatus",e.message,"var(--red)");
-}
-}
-async function refreshPrice(){try{const symbol=currentAsset(),p=await getPrice(symbol);prices[symbol]=p;$('livePrice').textContent=fmt(p,8)+' USDT';if(!$('entry').dataset.manual){$('entry').value=p;updateLines()}status('demoStatus',symbol+' · '+fmt(p,8)+' USDT','var(--green)')}catch(e){status('demoStatus','No se pudo consultar el precio. Comprueba tu conexión.','var(--red)')}}
-function pnl(t,p){return(t.side==='LONG'?p-t.entry:t.entry-p)*t.qty}
-function openTrade(side){
-const e=Number($('entry').value);
-const s=Number($('stop').value);
-const tp=Number($('target').value);
-const risk=riskCash();
-const asset=currentAsset();
+  const saved=JSON.parse(localStorage.getItem('errecoin_equity_history_v1')||'[]');
+  if(Array.isArray(saved))equityHistory=saved.filter(x=>
+    Number.isFinite(x.time)&&Number.isFinite(x.equity)).slice(-2000);
+}catch(e){equityHistory=[]}
 
-if(!(e>0&&s>0&&tp>0)){
-alert('Completa entrada, SL y TP.');
-return;
-}
-if(side==='LONG'&&!(s<e&&tp>e)){
-alert('En LONG, el SL debe estar debajo de entrada y TP encima.');
-return;
-}
-if(side==='SHORT'&&!(s>e&&tp<e)){
-alert('En SHORT, el SL debe estar encima de entrada y TP debajo.');
-return;
+function recordEquity(value){
+  const now=Date.now();
+  const last=equityHistory[equityHistory.length-1];
+  if(!last||now-last.time>=15000||Math.abs(value-last.equity)>=0.01){
+    equityHistory.push({time:now,equity:value});
+    if(equityHistory.length>2000)equityHistory=equityHistory.slice(-2000);
+    try{localStorage.setItem('errecoin_equity_history_v1',JSON.stringify(equityHistory))}catch(e){}
+  }
 }
 
-const qty=risk/Math.abs(e-s);
-const notional=qty*e;
-const committed=state.open.reduce((sum,t)=>sum+(Number(t.notional)||0),0);
-const available=state.balance-committed;
+function drawEquityChart(){
+  const canvas=$('equityChart');
+  const info=$('equityChartInfo');
+  const log=$('equityChartLog');
+  if(!canvas||!info)return;
+  const w=canvas.clientWidth;
+  const h=canvas.clientHeight;
+  if(!w||!h)return;
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=Math.round(w*dpr);
+  canvas.height=Math.round(h*dpr);
+  const ctx=canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
 
-if(!Number.isFinite(qty)||qty<=0||notional>available){
-alert('Saldo virtual disponible insuficiente. Capital comprometido: '+money(committed)+'. Disponible: '+money(Math.max(0,available))+'.');
-return;
+  if(!equityHistory.length){
+    info.textContent='La curva aparecerá al recibir las primeras cotizaciones.';
+    if(log)log.textContent='Todavía no hay muestras guardadas.';
+    return;
+  }
+
+  const values=equityHistory.map(x=>x.equity);
+  const initial=Number(demo.initial)||10000;
+  let min=Math.min(initial,...values);
+  let max=Math.max(initial,...values);
+  if(max-min<1){min-=1;max+=1}
+  const pad={l:12,r:12,t:14,b:20};
+  const cw=w-pad.l-pad.r;
+  const ch=h-pad.t-pad.b;
+  const y=v=>pad.t+(max-v)/(max-min)*ch;
+
+  ctx.font='11px sans-serif';
+  ctx.strokeStyle='rgba(150,150,150,.20)';
+  ctx.fillStyle='rgba(180,180,180,.85)';
+  ctx.lineWidth=1;
+
+  for(let i=0;i<4;i++){
+    const yy=pad.t+i*ch/3;
+    ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke();
+  }
+
+  const baseY=y(initial);
+  ctx.save();
+  ctx.setLineDash([6,5]);
+  ctx.strokeStyle='rgba(255,255,255,.75)';
+  ctx.beginPath();ctx.moveTo(pad.l,baseY);ctx.lineTo(w-pad.r,baseY);ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle='rgba(220,220,220,.9)';
+  ctx.fillText('Inicial: '+money(initial),pad.l+4,Math.max(11,baseY-6));
+
+  ctx.beginPath();
+  values.forEach((v,i)=>{
+    const x=pad.l+(values.length===1?cw/2:i/(values.length-1)*cw);
+    if(i===0)ctx.moveTo(x,y(v));else ctx.lineTo(x,y(v));
+  });
+  ctx.strokeStyle='#f3ba2f';
+  ctx.lineWidth=2.5;
+  ctx.stroke();
+
+  const last=values[values.length-1];
+  const lx=pad.l+(values.length===1?cw/2:cw);
+  ctx.beginPath();ctx.arc(lx,y(last),4,0,Math.PI*2);
+  ctx.fillStyle='#f3ba2f';ctx.fill();
+
+  const lastDate=new Date(equityHistory[equityHistory.length-1].time);
+  info.textContent='Actual: '+money(last)+' · Inicial: '+money(initial)+
+    ' · Máximo: '+money(max)+' · Mínimo: '+money(min)+
+    ' · '+values.length+' muestras · Última: '+lastDate.toLocaleString();
+
+  if(log){
+    log.innerHTML=equityHistory.slice().reverse().map((point,i)=>
+      '<div style="padding:5px 0;border-bottom:1px solid rgba(150,150,150,.15)">'+
+      new Date(point.time).toLocaleString()+' · <b>'+money(point.equity)+'</b></div>'
+    ).join('');
+  }
 }
 
-state.open.unshift({
-id:Date.now()+Math.random(),
-asset,side,entry:e,sl:s,tp,risk,qty,notional,
-riskPct:Number($('risk').value),
-lastPrice:prices[asset]||e,
-openedAt:new Date().toISOString()
-});
+window.addEventListener('resize',drawEquityChart);
 
-save();
-render();
-status('demoStatus',side+' abierto en demo. Saldo reservado: '+money(notional),'var(--green)');
+
+let calendarMonth=new Date();
+calendarMonth.setDate(1);
+
+function drawTradingCalendar(){
+  const grid=$('calendarGrid');
+  const title=$('calendarMonth');
+  const summary=$('calendarSummary');
+  if(!grid||!title||!summary)return;
+
+  const year=calendarMonth.getFullYear();
+  const month=calendarMonth.getMonth();
+  title.textContent=calendarMonth.toLocaleDateString('es-ES',{
+    month:'long',year:'numeric'
+  });
+
+  const daily={};
+  demo.closed.forEach(t=>{
+    const d=new Date(t.date);
+    if(!Number.isFinite(d.getTime()))return;
+    const key=d.getFullYear()+'-'+
+      String(d.getMonth()+1).padStart(2,'0')+'-'+
+      String(d.getDate()).padStart(2,'0');
+    if(!daily[key])daily[key]={pnl:0,count:0,wins:0,losses:0};
+    const pnl=Number(t.pnl)||0;
+    daily[key].pnl+=pnl;
+    daily[key].count++;
+    if(pnl>0)daily[key].wins++;
+    if(pnl<0)daily[key].losses++;
+  });
+
+  const names=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  let cells=names.map(n=>
+    '<div style="text-align:center;font-size:12px;padding:6px 0;color:var(--muted)">'+n+'</div>'
+  ).join('');
+
+  const firstDay=new Date(year,month,1).getDay();
+  const days=new Date(year,month+1,0).getDate();
+  for(let i=0;i<firstDay;i++)cells+='<div></div>';
+
+  let monthPnl=0,monthTrades=0,monthWins=0,monthLosses=0;
+
+  for(let day=1;day<=days;day++){
+    const key=year+'-'+String(month+1).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+    const item=daily[key];
+    let bg='rgba(130,140,150,.10)';
+    let color='var(--text)';
+    let detail='Sin operaciones';
+
+    if(item){
+      monthPnl+=item.pnl;
+      monthTrades+=item.count;
+      monthWins+=item.wins;
+      monthLosses+=item.losses;
+      if(item.pnl>0){
+        bg='rgba(32,180,110,.16)';
+        color='#35c98a';
+      }else if(item.pnl<0){
+        bg='rgba(230,75,85,.16)';
+        color='#f07882';
+      }
+      detail=(item.pnl>0?'+':'')+money(item.pnl)+
+        '<br>'+item.count+' op.';
+    }
+
+    cells+='<div style="min-width:0;min-height:66px;padding:6px 3px;border:1px solid var(--border);border-radius:9px;background:'+bg+';text-align:center;overflow:hidden">'+
+      '<b style="display:block;font-size:13px">'+day+'</b>'+
+      '<span style="display:block;font-size:10px;line-height:1.5;color:'+color+';overflow-wrap:anywhere">'+detail+'</span>'+
+      '</div>';
+  }
+
+  grid.innerHTML=cells;
+  summary.textContent='Resultado del mes: '+
+    (monthPnl>=0?'+':'')+money(monthPnl)+
+    ' · Operaciones: '+monthTrades+
+    ' · Ganadoras: '+monthWins+
+    ' · Perdedoras: '+monthLosses;
+
+  $('calendarPrev').onclick=()=>{
+    calendarMonth=new Date(year,month-1,1);
+    drawTradingCalendar();
+  };
+  $('calendarNext').onclick=()=>{
+    calendarMonth=new Date(year,month+1,1);
+    drawTradingCalendar();
+  };
 }
-function closeTrade(id,price,reason){const t=state.open.find(x=>x.id===id);if(!t)return;const exit=price||t.lastPrice||t.entry,profit=pnl(t,exit);state.balance+=profit;state.open=state.open.filter(x=>x.id!==id);state.closed.unshift({...t,exit,pnl:profit,closedAt:new Date().toISOString(),closeReason:reason||'Cierre manual'});save();render()}
-function render(){const net=state.balance-state.initial;$('balance').textContent=money(state.balance);$('netPnl').textContent=(net>=0?'+':'')+money(net);$('netPnl').className=net>=0?'green-text':'red-text';$('tradeCount').textContent=state.open.length+state.closed.length;$('winRate').textContent=state.closed.length?Math.round(state.closed.filter(t=>t.pnl>0).length/state.closed.length*100)+'%':'0%';$('openCount').textContent=state.open.length+' abiertas';
-$('openTrades').className=state.open.length?'':'empty';$('openTrades').innerHTML=state.open.length?state.open.map(t=>{const p=prices[t.asset]||t.lastPrice||t.entry,v=pnl(t,p);return `<div class="list-item"><div class="item-head"><b>${safe(t.asset)} · <span class="${t.side==='LONG'?'green-text':'red-text'}">${t.side}</span></b><span class="pill">Riesgo ${t.riskPct}%</span></div><div class="row"><div class="hint">Entrada: ${fmt(t.entry,8)}<br>Actual: ${fmt(p,8)}</div><div class="hint">SL: ${fmt(t.sl,8)}<br>TP: ${fmt(t.tp,8)}</div></div><div class="item-head" style="margin-top:8px"><span>P/L estimado</span><b class="${v>=0?'green-text':'red-text'}">${v>=0?'+':''}${money(v)}</b></div><button class="btn secondary close-demo" data-id="${t.id}">Cerrar operación</button></div>`}).join(''):'No tienes operaciones abiertas.';
-$('historyList').className=state.closed.length?'':'empty';$('historyList').innerHTML=state.closed.length?state.closed.map(t=>`<div class="list-item"><div class="item-head"><b>${safe(t.asset)} · ${safe(t.side)}</b><b class="${t.pnl>=0?'green-text':'red-text'}">${t.pnl>=0?'+':''}${money(t.pnl)}</b></div><div class="hint">Entrada: ${fmt(t.entry,8)} · Salida: ${fmt(t.exit,8)}<br>${safe(t.closeReason||'')} · ${new Date(t.closedAt).toLocaleString()}</div></div>`).join(''):'Todavía no hay operaciones cerradas.';
-document.querySelectorAll('.close-demo').forEach(b=>b.addEventListener('click',()=>{const t=state.open.find(x=>String(x.id)===b.dataset.id);if(t)closeTrade(t.id,prices[t.asset]||t.lastPrice,'Cierre manual')}));
+
+
+
+function getStatsClosed(){
+  const period=$('statsPeriod').value;
+  if(period==='all') return demo.closed;
+
+  const now=new Date();
+  const start=period==='today'
+    ? new Date(now.getFullYear(),now.getMonth(),now.getDate())
+    : new Date(now.getTime()-Number(period)*86400000);
+
+  return demo.closed.filter(t=>{
+    const date=new Date(t.date);
+    return Number.isFinite(date.getTime()) && date>=start;
+  });
 }
-async function checkPositions(){for(const t of [...state.open]){try{const p=await getPrice(t.asset);prices[t.asset]=p;t.lastPrice=p;const sl=t.side==='LONG'?p<=t.sl:p>=t.sl,tp=t.side==='LONG'?p>=t.tp:p<=t.tp;if(sl)closeTrade(t.id,t.sl,'Stop Loss');else if(tp)closeTrade(t.id,t.tp,'Take Profit')}catch(e){}}render()}
-async function connectWallet(){try{if(!window.ethereum)throw Error('Abre la página desde el navegador DApp de SafePal.');walletProvider=new ethers.providers.Web3Provider(window.ethereum,'any');await walletProvider.send('eth_requestAccounts',[]);signer=walletProvider.getSigner();walletAddress=await signer.getAddress();let net=await walletProvider.getNetwork();if(net.chainId!==56){try{await window.ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x38'}]})}catch(e){if(e.code===4902)await window.ethereum.request({method:'wallet_addEthereumChain',params:[{chainId:'0x38',chainName:'BNB Smart Chain',nativeCurrency:{name:'BNB',symbol:'BNB',decimals:18},rpcUrls:['https://bsc-dataseed.bnbchain.org'],blockExplorerUrls:['https://bscscan.com']}]});else throw e}net=await walletProvider.getNetwork()}if(net.chainId!==56)throw Error('La wallet no está en BNB Smart Chain.');$('walletBtn').textContent=walletAddress.slice(0,5)+'...'+walletAddress.slice(-4);$('walletShort').textContent=walletAddress.slice(0,8)+'...'+walletAddress.slice(-6);$('walletNetwork').textContent='BNB Smart Chain';status('swapStatus','Wallet conectada.','var(--green)');await updateBalances()}catch(e){status('swapStatus',e.reason||e.message||'No se pudo conectar.','var(--red)')}}
-async function updateBalances(){if(!walletAddress||!walletProvider)return;try{const b=await walletProvider.getBalance(walletAddress);$('bnbBalance').textContent=fmt(ethers.utils.formatEther(b),6)+' BNB';const c=new ethers.Contract(USDT,ercAbi,walletProvider);const [bal,dec]=await Promise.all([c.balanceOf(walletAddress),c.decimals()]);$('usdtBalance').textContent=fmt(ethers.utils.formatUnits(bal,dec),4)+' USDT'}catch(e){$('bnbBalance').textContent='No disponible';$('usdtBalance').textContent='No disponible'}}
-function tokenAddr(t){return t==='BNB'?WBNB:t}
-const decimalsCache={};
-async function decimals(t){if(t==='BNB')return 18;if(decimalsCache[t]!==undefined)return decimalsCache[t];const c=new ethers.Contract(t,ercAbi,readProvider);const d=Number(await c.decimals());if(!Number.isInteger(d)||d<0||d>36)throw Error('Decimales inválidos');return decimalsCache[t]=d}
-function clearQuote(){$('swapOutput').value='';$('swapBtn').disabled=true;lastQuote=null}
-async function quote(){try{if(!readProvider)readProvider=new ethers.providers.JsonRpcProvider('https://bsc-dataseed.bnbchain.org');const from=$('swapFrom').value,to=$('swapTo').value,amount=$('swapAmount').value;if(!(Number(amount)>0)||from===to)throw Error('Revisa cantidad y tokens.');$('swapBtn').disabled=true;status('swapStatus','Consultando cotización...');const [df,dt]=await Promise.all([decimals(from),decimals(to)]);const amountIn=ethers.utils.parseUnits(amount,df),path=[tokenAddr(from),tokenAddr(to)];const router=new ethers.Contract(ROUTER,routerAbi,readProvider);const amounts=await router.getAmountsOut(amountIn,path);const minOut=amounts[1].mul(10000-Math.round(Number($('slippage').value)*100)).div(10000);$('swapOutput').value=fmt(ethers.utils.formatUnits(amounts[1],dt),8);lastQuote={from,to,df,dt,amountIn,minOut,path,amount};$('swapBtn').disabled=false;status('swapStatus','Cotización recibida. Revisa el importe mínimo y el slippage.','var(--green)')}catch(e){clearQuote();status('swapStatus',e.reason||e.message||'No se pudo cotizar.','var(--red)')}}
-async function executeSwap(){try{if(!signer||!walletAddress)throw Error('Conecta la wallet.');if(!lastQuote)throw Error('Solicita una cotización nueva.');if((await walletProvider.getNetwork()).chainId!==56)throw Error('Red incorrecta.');const q=lastQuote;if(!confirm('OPERACIÓN REAL. Revisa token, cantidad, slippage y comisión de red. ¿Confirmas que deseas continuar?'))return;$('swapBtn').disabled=true;const router=new ethers.Contract(ROUTER,routerAbi,signer),deadline=Math.floor(Date.now()/1000)+180;let tx;if(q.from==='BNB'){tx=await router.swapExactETHForTokens(q.minOut,q.path,walletAddress,deadline,{value:q.amountIn})}else{const token=new ethers.Contract(q.from,ercAbi,signer);const allowance=await token.allowance(walletAddress,ROUTER);if(allowance.lt(q.amountIn)){status('swapStatus','Solicitando aprobación del token...');const approval=await token.approve(ROUTER,q.amountIn);await approval.wait()}if(q.to==='BNB')tx=await router.swapExactTokensForETH(q.amountIn,q.minOut,q.path,walletAddress,deadline);else tx=await router.swapExactTokensForTokens(q.amountIn,q.minOut,q.path,walletAddress,deadline)}status('swapStatus','Transacción enviada: '+tx.hash);await tx.wait();status('swapStatus','Intercambio confirmado. Consulta BscScan: '+tx.hash,'var(--green)');clearQuote();await updateBalances()}catch(e){status('swapStatus',e.reason||e.message||'Transacción cancelada o fallida.','var(--red)')}finally{$('swapBtn').disabled=!lastQuote}}
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===b.dataset.view));if(b.dataset.view==='chart')loadMainChart();if(b.dataset.view==='swap'){loadSwapChart();updateBalances()}}));
-$('themeBtn').onclick=()=>document.body.classList.toggle('light');
-$('walletBtn').onclick=connectWallet;
-$('asset').onchange=async()=>{$('entry').dataset.manual='';await loadDemoChart();subscribePrice(currentAsset());refreshPrice()};
-$('demoInterval').onchange=loadDemoChart;
-['entry','stop','target'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='entry')$('entry').dataset.manual='1';updateLines()}));
-$('risk').onchange=updateRisk;
-$('longBtn').onclick=()=>openTrade('LONG');$('shortBtn').onclick=()=>openTrade('SHORT');
-$('resetDemo').onclick=()=>{if(confirm('¿Reiniciar el balance demo a $10,000 y borrar sus operaciones?')){state={balance:10000,initial:10000,open:[],closed:[]};save();render()}};
-$('clearHistory').onclick=()=>{if(confirm('¿Borrar el historial cerrado?')){state.closed=[];save();render()}};
-$('chartSymbol').onchange=loadMainChart;$('chartInterval').onchange=loadMainChart;$('loadChart').onclick=loadMainChart;
-$('swapChartSymbol').onchange=loadSwapChart;$('swapChartInterval').onchange=loadSwapChart;
-['swapAmount','swapFrom','swapTo','slippage'].forEach(id=>{ $(id).addEventListener('input',clearQuote);$(id).addEventListener('change',clearQuote)});
-$('reverseSwap').onclick=()=>{const x=$('swapFrom').value;$('swapFrom').value=$('swapTo').value;$('swapTo').value=x;clearQuote()};
-$('quoteBtn').onclick=quote;$('swapBtn').onclick=executeSwap;
-if(window.ethereum)window.ethereum.on?.('accountsChanged',()=>location.reload());
-render();loadDemoChart();subscribePrice(currentAsset());refreshPrice();
-setInterval(refreshPrice,10000);setInterval(checkPositions,5000);
+
+function drawAssetStats(){
+  const closed=getStatsClosed();
+  const assets=['BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT','TRXUSDT'];
+  closed.forEach(t=>{
+    const a=String(t.asset||'OTRO').replace(/[^A-Z0-9_-]/gi,'').toUpperCase();
+    if(a && !assets.includes(a)) assets.push(a);
+  });
+
+  const rows=assets.map(asset=>{
+    const trades=closed.filter(t=>
+      String(t.asset||'').toUpperCase()===asset
+    );
+    const wins=trades.filter(t=>Number(t.pnl)>0);
+    const losses=trades.filter(t=>Number(t.pnl)<0);
+    const net=trades.reduce((sum,t)=>sum+(Number(t.pnl)||0),0);
+    const decisive=wins.length+losses.length;
+    const rate=decisive?(wins.length/decisive*100):0;
+    const best=trades.length?Math.max(...trades.map(t=>Number(t.pnl)||0)):null;
+    const worst=trades.length?Math.min(...trades.map(t=>Number(t.pnl)||0)):null;
+    return {asset,trades,wins,losses,net,rate,best,worst};
+  });
+
+  rows.sort((a,b)=>b.net-a.net);
+  $('assetStatsList').innerHTML=rows.map((r,i)=>{
+    const cls=r.net>0?'positive':r.net<0?'negative':'';
+    const result=(r.net>0?'+':'')+money(r.net);
+    const detail=r.trades.length
+      ? `${r.trades.length} operaciones · ${r.wins.length} ganadoras · ${r.losses.length} perdedoras · ${r.trades.length-r.wins.length-r.losses.length} neutras`
+      : 'Sin operaciones cerradas';
+    const rate=r.trades.length? r.rate.toFixed(1)+'%':'—';
+    const extremes=r.trades.length
+      ? `Mejor: ${money(r.best)} · Peor: ${money(r.worst)}`
+      : 'Mejor: — · Peor: —';
+    return `<div class="tokenline" style="align-items:flex-start;padding:10px 0">
+      <div style="min-width:0">
+        <b>${i+1}. ${r.asset}</b>
+        <div class="small">${detail}</div>
+        <div class="small">${extremes} · Acierto: ${rate}</div>
+      </div>
+      <b class="${cls}" style="white-space:nowrap">${result}</b>
+    </div>`;
+  }).join('');
+}
+
+function demoRender(){
+  const net=demo.balance-demo.initial;
+  $('demoBalance').textContent=money(demo.balance);
+  $('demoPnl').textContent=(net>=0?'+':'')+money(net);
+  $('demoPnl').className=net>=0?'positive':'negative';
+  $('demoCount').textContent=demo.closed.length+demo.open.length;
+  $('demoWin').textContent=demo.closed.length?
+    Math.round(demo.closed.filter(x=>x.pnl>0).length/demo.closed.length*100)+'%':'0%';
+
+  let floating=0;
+  let allPricesAvailable=true;
+  demo.open.forEach(t=>{
+    const price=demoPrices[t.asset];
+    if(!Number.isFinite(price)||price<=0){
+      allPricesAvailable=false;
+      return;
+    }
+    floating+=(t.side==='LONG'?price-t.entry:t.entry-price)*t.qty;
+  });
+
+  const equity=demo.balance+floating;
+  const returnPct=(equity-demo.initial)/demo.initial*100;
+  $('demoFloat').textContent=allPricesAvailable?
+    (floating>=0?'+':'')+money(floating):'Esperando precio';
+  $('demoFloat').className=allPricesAvailable?
+    (floating>=0?'positive':'negative'):'';
+  $('demoEquity').textContent=allPricesAvailable?
+    money(equity):'Esperando precios';
+  $('demoReturn').textContent=allPricesAvailable?
+    (returnPct>=0?'+':'')+fmt(returnPct,2)+'%':'—';
+  $('demoReturn').className=allPricesAvailable?
+    (returnPct>=0?'positive':'negative'):'';
+  $('demoEquityStatus').textContent=allPricesAvailable?
+    'Balance disponible + P/L flotante. Solo simulación.':
+    'Falta la cotización de una o más operaciones abiertas.';
+
+  if(allPricesAvailable)recordEquity(equity);
+  drawEquityChart();
+  $('demoOpen').innerHTML=demo.open.length?demo.open.map((t,i)=>{
+    const price=demoPrices[t.asset];
+    const isLong=t.side==='LONG';
+    const validPrice=Number.isFinite(price)&&price>0;
+    const pnl=validPrice?(isLong?price-t.entry:t.entry-price)*t.qty:null;
+    const rr=Math.abs(t.tp-t.entry)/Math.abs(t.entry-t.sl);
+
+    const slDistance=validPrice?
+      (isLong?(price-t.sl):(t.sl-price))/price*100:null;
+    const tpDistance=validPrice?
+      (isLong?(t.tp-price):(price-t.tp))/price*100:null;
+
+    let status='ESPERANDO COTIZACIÓN';
+    let statusClass='small';
+
+    if(validPrice){
+      if(isLong?price<=t.sl:price>=t.sl){
+        status='STOP LOSS SUPERADO · REVISAR CIERRE';
+        statusClass='negative';
+      }else if(isLong?price>=t.tp:price<=t.tp){
+        status='TAKE PROFIT ALCANZADO · REVISAR CIERRE';
+        statusClass='positive';
+      }else{
+        status='EN RANGO';
+        statusClass='positive';
+      }
+    }
+
+    const pnlPercent=pnl===null?null:pnl/t.risk*100;
+    const pnlText=pnl===null?'Esperando cotización':
+      (pnl>=0?'+':'')+money(pnl)+' ('+
+      (pnlPercent>=0?'+':'')+fmt(pnlPercent,2)+'% del riesgo)';
+    const pnlClass=pnl===null?'small':(pnl>=0?'positive':'negative');
+    const priceText=validPrice?
+      'Precio actual: '+fmt(price,8):'Precio actual no disponible';
+    const distances=validPrice?
+      'Distancia SL: '+(slDistance>=0?'+':'')+fmt(slDistance,2)+
+      '% · TP: '+(tpDistance>=0?'+':'')+fmt(tpDistance,2)+'%':
+      'Distancias disponibles al recibir precio';
+
+    return `<div class="card" style="margin:10px 0">
+      <div class="tokenline"><b>${t.asset} · ${t.side}</b>
+      <button class="ghost" data-close="${i}">Cerrar operación</button></div>
+      <div class="${statusClass}"><b>${status}</b></div>
+      <div class="small">Entrada: ${fmt(t.entry,8)} · ${priceText}</div>
+      <div class="small">Stop Loss: ${fmt(t.sl,8)} · Take Profit: ${fmt(t.tp,8)}</div>
+      <div class="small">Riesgo inicial: ${money(t.risk)} · Tamaño: ${money(t.notional)}</div>
+      <div class="small">Relación riesgo/beneficio: 1:${fmt(rr,2)}</div>
+      <div class="small">${distances}</div>
+      <div class="${pnlClass}">P/L flotante: ${pnlText}</div>
+    </div>`;
+  }).join(''):'No hay operaciones abiertas.';
+
+  $('historyList').innerHTML=demo.closed.length?
+    demo.closed.map(t=>`<div class="tokenline"><div><b>${t.asset} · ${t.side}</b><div class="small">${new Date(t.date).toLocaleString()}</div></div><b class="${t.pnl>=0?'positive':'negative'}">${money(t.pnl)}</b></div>`).join(''):
+    'Todavía no hay operaciones cerradas.';
+
+
+  const statsClosed=getStatsClosed();
+  const statsWins=statsClosed.filter(t=>Number(t.pnl)>0);
+  const statsLosses=statsClosed.filter(t=>Number(t.pnl)<0);
+  const statsGrossWin=statsWins.reduce((sum,t)=>sum+Number(t.pnl),0);
+  const statsGrossLoss=Math.abs(statsLosses.reduce((sum,t)=>sum+Number(t.pnl),0));
+  const statsAvgWin=statsWins.length?statsGrossWin/statsWins.length:0;
+  const statsAvgLoss=statsLosses.length?
+    statsLosses.reduce((sum,t)=>sum+Number(t.pnl),0)/statsLosses.length:0;
+  const statsFactor=statsGrossLoss>0?
+    (statsGrossWin/statsGrossLoss).toFixed(2):
+    (statsGrossWin>0?'∞':'—');
+  const statsBest=statsClosed.length?
+    Math.max(...statsClosed.map(t=>Number(t.pnl)||0)):null;
+  const statsWorst=statsClosed.length?
+    Math.min(...statsClosed.map(t=>Number(t.pnl)||0)):null;
+
+  $('statAvgWin').textContent=statsWins.length?money(statsAvgWin):'—';
+  $('statAvgWin').className=statsWins.length?'positive':'';
+  $('statAvgLoss').textContent=statsLosses.length?money(statsAvgLoss):'—';
+  $('statAvgLoss').className=statsLosses.length?'negative':'';
+  $('statProfitFactor').textContent=statsFactor;
+  $('statBest').textContent=statsBest===null?'—':money(statsBest);
+  $('statBest').className=statsBest===null?'':(statsBest>=0?'positive':'negative');
+  $('statWorst').textContent=statsWorst===null?'—':money(statsWorst);
+  $('statWorst').className=statsWorst===null?'':(statsWorst>=0?'positive':'negative');
+  $('statWinLoss').textContent=statsWins.length+' / '+statsLosses.length;
+  $('statTotal').textContent='Operaciones del período: '+statsClosed.length+
+    ' · Resultado neto: '+(statsClosed.reduce((sum,t)=>sum+(Number(t.pnl)||0),0)>=0?'+':'')+
+    money(statsClosed.reduce((sum,t)=>sum+(Number(t.pnl)||0),0));
+
+    $('statsPeriod').onchange=()=>demoRender();
+    drawAssetStats();
+    drawTradingCalendar();
+  document.querySelectorAll('[data-close]').forEach(b=>
+    b.onclick=()=>closeDemo(Number(b.dataset.close)));
+}
+async function refreshDemoPrices(){
+  const assets=[...new Set(demo.open.map(t=>t.asset))];
+  await Promise.all(assets.map(async asset=>{
+    try{
+      const response=await fetch('https://api.binance.us/api/v3/ticker/price?symbol='+encodeURIComponent(asset));
+      if(!response.ok)throw Error('Precio no disponible');
+      const data=await response.json();
+      const price=Number(data.price);
+      if(Number.isFinite(price)&&price>0)demoPrices[asset]=price;
+    }catch(e){delete demoPrices[asset];}
+  }));
+  demoRender();
+}
+function openDemo(){const asset=$('demoAsset').value,side=$('demoSide').value,e=Number($('demoEntry').value),s=Number($('demoStop').value),t=Number($('demoTarget').value),risk=demo.balance*Number($('demoRisk').value)/100;if(!(e>0&&s>0&&t>0))return setStatus('demoStatus','Completa entrada, SL y TP.',true);if(side==='LONG'&&!(s<e&&t>e)||side==='SHORT'&&!(s>e&&t<e))return setStatus('demoStatus','Los niveles SL/TP no corresponden a la dirección.',true);const qty=risk/Math.abs(e-s),notional=qty*e;if(!Number.isFinite(qty)||notional>demo.balance)return setStatus('demoStatus','Tamaño de posición superior al capital virtual.',true);demo.open.push({asset,side,entry:e,sl:s,tp:t,risk,qty,notional});saveDemo();demoRender();setStatus('demoStatus','Operación simulada abierta. No se ha enviado ninguna orden.')}
+function closeDemo(i){const t=demo.open[i];if(!t)return;const exit=Number(prompt('Introduce el precio de salida para cerrar la simulación:',String(t.entry)));if(!(exit>0))return;const pnl=(t.side==='LONG'?exit-t.entry:t.entry-exit)*t.qty;demo.balance+=pnl;demo.open.splice(i,1);demo.closed.unshift({...t,exit,pnl,date:new Date().toISOString()});saveDemo();demoRender()}
+$('openDemo').onclick=openDemo;$('resetDemo').onclick=()=>{if(confirm('¿Reiniciar el capital virtual a $10,000 y borrar las operaciones?')){demo={balance:10000,initial:10000,open:[],closed:[]};equityHistory=[];localStorage.removeItem('errecoin_equity_history_v1');saveDemo();demoRender()}};$('clearHistory').onclick=()=>{if(confirm('¿Borrar el historial cerrado?')){demo.closed=[];saveDemo();demoRender()}}
+applyTheme();populateTokens();demoRender();refreshDemoPrices();setInterval(refreshDemoPrices,15000);
 </script>
 </body>
 </html>
